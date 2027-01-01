@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cháo bảy loại rau | Trò chơi nấu ăn</title>
+<title>Cháo | Trò chơi nấu ăn</title>
 <meta name="description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
 <meta name="theme-color" content="#17202b">
 <link rel="canonical" href="https://techgymjp.github.io/nanakusa/vi/">
@@ -30,8 +30,8 @@
 <link rel="alternate" hreflang="ta" href="https://techgymjp.github.io/nanakusa/ta/">
 <link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/nanakusa/en/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Cháo bảy loại rau">
-<meta property="og:title" content="Cháo bảy loại rau | Trò chơi nấu ăn">
+<meta property="og:site_name" content="Cháo">
+<meta property="og:title" content="Cháo | Trò chơi nấu ăn">
 <meta property="og:description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
 <meta property="og:url" content="https://techgymjp.github.io/nanakusa/vi/">
 <meta property="og:locale" content="vi_VN">
@@ -39,9 +39,9 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cháo bảy loại rau">
+<meta property="og:image:alt" content="Cháo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cháo bảy loại rau | Trò chơi nấu ăn">
+<meta name="twitter:title" content="Cháo | Trò chơi nấu ăn">
 <meta name="twitter:description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
 <meta name="twitter:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -56,7 +56,7 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <section id="title">
-  <h1>Cháo bảy loại rau</h1>
+  <h1>Cháo</h1>
   <nav>
     <button id="play" class="main" disabled>Đang chuẩn bị</button>
     <button id="today" disabled>Bát hôm nay</button>
@@ -75,6 +75,11 @@
       <button data-recipe="congee"><img src="../assets/bowl-congee.jpg" alt="" width="240" height="240"><span>Cháo Quảng Đông</span></button>
       <button data-recipe="caldo"><img src="../assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>Arroz Caldo</span></button>
       <button data-recipe="oats"><img src="../assets/bowl-oats.jpg" alt="" width="240" height="240"><span>Cháo yến mạch</span></button>
+      <button data-recipe="hobak"><img src="../assets/bowl-hobak.jpg" alt="" width="240" height="240"><span>Cháo bí đỏ Hàn Quốc</span></button>
+      <button data-recipe="kasha"><img src="../assets/bowl-kasha.jpg" alt="" width="240" height="240"><span>Kasha</span></button>
+      <button data-recipe="uji"><img src="../assets/bowl-uji.jpg" alt="" width="240" height="240"><span>Uji</span></button>
+      <button data-recipe="khichdi"><img src="../assets/bowl-khichdi.jpg" alt="" width="240" height="240"><span>Khichdi</span></button>
+      <button data-recipe="polenta"><img src="../assets/bowl-polenta.jpg" alt="" width="240" height="240"><span>Polenta</span></button>
     </div>
     <button id="pickBack">Quay lại</button>
   </div>
@@ -95,6 +100,11 @@
       <li><img src="../assets/bowl-congee.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Cháo Quảng Đông</h3><p>Cháo gạo Quảng Đông, Trung Quốc. Đi theo đốm sáng quanh nồi, gạo sẽ tan ra mịn màng.</p></div></li>
       <li><img src="../assets/bowl-caldo.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Arroz Caldo</h3><p>Cháo gà của Philippines. Vuốt trái phải theo nhịp, xào gừng trước rồi đến các thứ khác.</p></div></li>
       <li><img src="../assets/bowl-oats.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Cháo yến mạch</h3><p>Cháo nấu từ yến mạch. Đừng dừng tay, dùng thìa ấn tan từng cục vón.</p></div></li>
+      <li><img src="../assets/bowl-hobak.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Cháo bí đỏ Hàn Quốc</h3><p>Cháo bí đỏ Hàn Quốc. Gõ từng miếng bí đúng nhịp, ngay lúc vòng tròn khép lại.</p></div></li>
+      <li><img src="../assets/bowl-kasha.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Kasha</h3><p>Cháo kiều mạch Đông Âu. Chỉ chín khi bạn giữ tay. Thả ra khi vàng nâu.</p></div></li>
+      <li><img src="../assets/bowl-uji.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Uji</h3><p>Cháo kê Đông Phi. Chà cho nổi bọt khi trống vang và đứng yên khi trống dừng.</p></div></li>
+      <li><img src="../assets/bowl-khichdi.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Khichdi</h3><p>Cháo gạo và đậu Ấn Độ. Đếm 3-2-2, cho gia vị trước rồi đến các thứ khác.</p></div></li>
+      <li><img src="../assets/bowl-polenta.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Polenta</h3><p>Cháo ngô của Ý. Bám sát đốm sáng vẽ hình số 8.</p></div></li>
     </ul>
     <p id="snd">Hãy bật âm thanh khi chơi.</p>
     <button id="guideBack" class="main">Quay lại</button>
@@ -123,7 +133,7 @@
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"vi","url":"https://techgymjp.github.io/nanakusa/vi/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Tiếng Việt","title":"Cháo bảy loại rau","genre":"Trò chơi nấu ăn","desc":"Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.","loading":"Đang chuẩn bị","play":"Bắt đầu","how":"Cách chơi","back":"Quay lại","cal":"Chạm 4 lần theo nhịp","pour":"Gạt rau vào nồi","serve":"Lúc xanh nhất, đưa bát đến nồi","best":"Chà. Bát cháo xanh nhất","mid":"Ngon. Suýt nữa thôi","fail":"Năm nay vẫn có vị cỏ","early":"Sớm quá: rau còn cứng","late":"Muộn quá: màu xanh đã mất","fade":"Màu xanh hơi phai","coarse":"Còn sót miếng to","uneven":"Rau băm không đều","again":"Thêm một bát","share":"Chia sẻ","h1":"Băm","b1":"Chạm vào thớt theo nhịp. Đúng nhịp thì rau nhỏ mịn. Lệch nhịp thì còn miếng to.","h2":"Thả","b2":"Dùng ngón tay gạt rau đã băm vào nồi.","h3":"Múc","b3":"Khi màu xanh lan ra, kéo bát đến nồi. Sớm quá thì rau cứng. Muộn quá thì rau ngả nâu.","snd":"Hãy bật âm thanh khi chơi.","pc":"Trên máy tính: nhấp chuột hoặc phím cách để băm (giữ khi giã đậu). Mũi tên trái phải để chỉnh lửa. Kéo hoặc mũi tên lên để thả và múc.","fire":"Đẩy củi qua lại. Giữ bọt ở miệng nồi","hf":"Canh lửa","bf":"Ba lần giữa lúc băm, bọt dâng lên. Đẩy củi sang phải lửa mạnh, sang trái lửa yếu. Giữ ngay trước khi trào, hạt gạo sẽ nở như hoa.","core":"Trào mất rồi: hạt gạo còn cứng","thin":"Hạt gạo chưa nở đủ","pick":"Chọn món cháo","n2":"Cháo đậu đỏ Nhật","n3":"Bubur Ayam","today":"Bát hôm nay","save":"Lưu ảnh","grind":"Nhấn theo nhịp, thả ở cuối thanh","pourA":"Gạt đậu vào nồi","serveA":"Lúc đỏ nhất, đưa bát đến nồi","bestA":"Chà. Bát cháo đỏ nhất","failA":"Năm nay vẫn có vị đậu","pale":"Sớm quá: màu đỏ còn nhạt","dark":"Muộn quá: màu đã đục","lumpy":"Còn sót hạt đậu nguyên","b5":"Nhấn chày theo nhịp và thả ở cuối thanh. Chờ một chút, màu đỏ sẽ đậm hơn.","top":"Nghe rồi lặp lại nhịp để thêm đồ ăn kèm","serveB":"Dọn ra trước khi bánh phồng bị mềm","bestB":"Chà. Bát cháo thật rộn ràng","failB":"Hôm nay vẫn chỉ có vị cháo trắng","off":"Đồ ăn kèm rơi ra ngoài","soggy":"Bánh phồng bị mềm","b6":"Cháo gà Indonesia. Nấu trước, rồi lặp lại đúng nhịp vừa nghe để thêm từng món.","home":"Về đầu","n4":"Cháo Quảng Đông","n5":"Arroz Caldo","n6":"Cháo yến mạch","best4":"Chà. Bát cháo mịn như lụa","best5":"Chà. Bát cháo vàng óng, ấm tận trong lòng","best6":"Chà. Không một cục vón","stir":"Đi theo đốm sáng, khuấy liên tục","lump":"Tìm cục vón và ấn cho tan","toss":"Vuốt theo mũi tên, đúng nhịp","pourG":"Gạt tất cả vào nồi","serveG":"Lúc vàng nhất, đưa bát đến nồi","serveC":"Đưa bát đến nồi trước khi cháo đặc lại","paleG":"Sớm quá: màu vàng còn nhạt","burnt":"Có chỗ bị cháy","grainy":"Còn sót hạt gạo nguyên","lumps":"Còn sót cục vón","stiff":"Muộn quá: cháo đã đặc cứng","b7":"Cháo gạo Quảng Đông, Trung Quốc. Đi theo đốm sáng quanh nồi, gạo sẽ tan ra mịn màng.","b8":"Cháo gà của Philippines. Vuốt trái phải theo nhịp, xào gừng trước rồi đến các thứ khác.","b9":"Cháo nấu từ yến mạch. Đừng dừng tay, dùng thìa ấn tan từng cục vón."}}</script>
+<script type="application/json" id="data">{"lang":"vi","url":"https://techgymjp.github.io/nanakusa/vi/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Tiếng Việt","title":"Cháo","genre":"Trò chơi nấu ăn","desc":"Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.","loading":"Đang chuẩn bị","play":"Bắt đầu","how":"Cách chơi","back":"Quay lại","cal":"Chạm 4 lần theo nhịp","pour":"Gạt rau vào nồi","serve":"Lúc xanh nhất, đưa bát đến nồi","best":"Chà. Bát cháo xanh nhất","mid":"Ngon. Suýt nữa thôi","fail":"Năm nay vẫn có vị cỏ","early":"Sớm quá: rau còn cứng","late":"Muộn quá: màu xanh đã mất","fade":"Màu xanh hơi phai","coarse":"Còn sót miếng to","uneven":"Rau băm không đều","again":"Thêm một bát","share":"Chia sẻ","h1":"Băm","b1":"Chạm vào thớt theo nhịp. Đúng nhịp thì rau nhỏ mịn. Lệch nhịp thì còn miếng to.","h2":"Thả","b2":"Dùng ngón tay gạt rau đã băm vào nồi.","h3":"Múc","b3":"Khi màu xanh lan ra, kéo bát đến nồi. Sớm quá thì rau cứng. Muộn quá thì rau ngả nâu.","snd":"Hãy bật âm thanh khi chơi.","pc":"Trên máy tính: nhấp chuột hoặc phím cách để băm (giữ khi giã đậu). Mũi tên trái phải để chỉnh lửa. Kéo hoặc mũi tên lên để thả và múc.","fire":"Đẩy củi qua lại. Giữ bọt ở miệng nồi","hf":"Canh lửa","bf":"Ba lần giữa lúc băm, bọt dâng lên. Đẩy củi sang phải lửa mạnh, sang trái lửa yếu. Giữ ngay trước khi trào, hạt gạo sẽ nở như hoa.","core":"Trào mất rồi: hạt gạo còn cứng","thin":"Hạt gạo chưa nở đủ","pick":"Chọn món cháo","n2":"Cháo đậu đỏ Nhật","n3":"Bubur Ayam","today":"Bát hôm nay","save":"Lưu ảnh","grind":"Nhấn theo nhịp, thả ở cuối thanh","pourA":"Gạt đậu vào nồi","serveA":"Lúc đỏ nhất, đưa bát đến nồi","bestA":"Chà. Bát cháo đỏ nhất","failA":"Năm nay vẫn có vị đậu","pale":"Sớm quá: màu đỏ còn nhạt","dark":"Muộn quá: màu đã đục","lumpy":"Còn sót hạt đậu nguyên","b5":"Nhấn chày theo nhịp và thả ở cuối thanh. Chờ một chút, màu đỏ sẽ đậm hơn.","top":"Nghe rồi lặp lại nhịp để thêm đồ ăn kèm","serveB":"Dọn ra trước khi bánh phồng bị mềm","bestB":"Chà. Bát cháo thật rộn ràng","failB":"Hôm nay vẫn chỉ có vị cháo trắng","off":"Đồ ăn kèm rơi ra ngoài","soggy":"Bánh phồng bị mềm","b6":"Cháo gà Indonesia. Nấu trước, rồi lặp lại đúng nhịp vừa nghe để thêm từng món.","home":"Về đầu","n4":"Cháo Quảng Đông","n5":"Arroz Caldo","n6":"Cháo yến mạch","best4":"Chà. Bát cháo mịn như lụa","best5":"Chà. Bát cháo vàng óng, ấm tận trong lòng","best6":"Chà. Không một cục vón","stir":"Đi theo đốm sáng, khuấy liên tục","lump":"Tìm cục vón và ấn cho tan","toss":"Vuốt theo mũi tên, đúng nhịp","pourG":"Gạt tất cả vào nồi","serveG":"Lúc vàng nhất, đưa bát đến nồi","serveC":"Đưa bát đến nồi trước khi cháo đặc lại","paleG":"Sớm quá: màu vàng còn nhạt","burnt":"Có chỗ bị cháy","grainy":"Còn sót hạt gạo nguyên","lumps":"Còn sót cục vón","stiff":"Muộn quá: cháo đã đặc cứng","b7":"Cháo gạo Quảng Đông, Trung Quốc. Đi theo đốm sáng quanh nồi, gạo sẽ tan ra mịn màng.","b8":"Cháo gà của Philippines. Vuốt trái phải theo nhịp, xào gừng trước rồi đến các thứ khác.","b9":"Cháo nấu từ yến mạch. Đừng dừng tay, dùng thìa ấn tan từng cục vón.","n1":"Cháo bảy loại rau","n7":"Cháo bí đỏ Hàn Quốc","n8":"Kasha","n9":"Uji","n10":"Khichdi","n11":"Polenta","best7":"Chà. Bát cháo vàng rực rỡ","best8":"Chà. Bát cháo thơm bùi","best9":"Chà. Bát cháo nhẹ xốp đầy bọt","best10":"Chà. Bát cháo lách tách gia vị","best11":"Chà. Bát cháo bóng mượt","mash":"Gõ miếng bí khi vòng tròn khép lại","roast":"Giữ để rang, thả khi vàng nâu","rub":"Chà khi trống vang. Trống dừng thì dừng","tala":"Cho gia vị theo nhịp 3-2-2","eight":"Đi theo đốm sáng vẽ hình số 8","b10":"Cháo bí đỏ Hàn Quốc. Gõ từng miếng bí đúng nhịp, ngay lúc vòng tròn khép lại.","b11":"Cháo kiều mạch Đông Âu. Chỉ chín khi bạn giữ tay. Thả ra khi vàng nâu.","b12":"Cháo kê Đông Phi. Chà cho nổi bọt khi trống vang và đứng yên khi trống dừng.","b13":"Cháo gạo và đậu Ấn Độ. Đếm 3-2-2, cho gia vị trước rồi đến các thứ khác.","b14":"Cháo ngô của Ý. Bám sát đốm sáng vẽ hình số 8.","boiled":"Trào mất rồi","weak":"Chưa đủ lửa"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

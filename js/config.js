@@ -54,11 +54,24 @@ export const RECIPES = {
   congee: { spread: 1, softAt: 0, greenUntil: 6, fade: 9, fresh: '#ffffff', old: '#d9c59a' },
   caldo: { spread: 2.2, softAt: 3, greenUntil: 8, fade: 11, fresh: '#f0c23e', old: '#a8833c' },
   oats: { spread: 1, softAt: 0, greenUntil: 4.5, fade: 7, fresh: '#ffffff', old: '#b3966a' },
+  hobak: { spread: 1, softAt: 0, greenUntil: 6, fade: 8, fresh: '#f7b32b', old: '#a8702c' },
+  kasha: { spread: 2, softAt: 2.5, greenUntil: 7, fade: 9, fresh: '#a87646', old: '#5d4029' },
+  uji: { spread: 1, softAt: 0, greenUntil: 5, fade: 7, fresh: '#ffffff', old: '#a58a78' },
+  khichdi: { spread: 2, softAt: 3, greenUntil: 7.5, fade: 10, fresh: '#f2b81f', old: '#8f7434' },
+  polenta: { spread: 1, softAt: 0, greenUntil: 4, fade: 6, fresh: '#ffffff', old: '#b89a5c' },
 };
 
 // 広東の粥：4拍で1周。2拍ごとに、進んだ角度が目標の何倍かで見る
 export const STIR = { fine: [0.6, 1.6], mid: [0.3, 2.3] };
 // オートミール：だまが出てからつぶすまで（拍）
 export const LUMP = { fine: 1.25, mid: 1.75, life: 2.2, reach: 0.34 };
+// ホバクチュク：かぼちゃをたたいたとみなす距離（鍋の中の長さ）
+export const MASH = { reach: 0.46 };
+// カーシャ：煎り具合。1 がきつね色、これを過ぎると焦げる
+export const ROAST = { fine: [0.82, 1.14], mid: [0.6, 1.36], burn: 1.5 };
+// ウジ：太鼓の間（2拍）に指が動いた長さ。休みの間は、じっとしている
+export const RUB = { go: [1.5, 0.7], stop: [0.25, 0.75], grace: 0.35 };
+// ポレンタ：光からの平均の離れ方
+export const TRACE = { fine: 0.3, mid: 0.52 };
 // アロス・カルド：払ったとみなす指の動き（画面の点）と、判定の広さ
 export const TOSS = { px: 20, window: 1.4 };

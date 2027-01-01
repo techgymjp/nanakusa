@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CFG, FIRE } from '../js/config.js';
-import { judgeStir, judgeLump, judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
+import { CFG, FIRE, RECIPES } from '../js/config.js';
+import { judgeRoast, judgeRub, judgeTrace, judgeStir, judgeLump, judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
 import { LANGS, KEYS } from '../tools/i18n.mjs';
 
 test('刻み：0.064以内は細かい、0.12超は大きい', () => {
@@ -39,8 +39,8 @@ test('20言語に全部の文がそろう', () => {
   assert.equal(LANGS.ja.fail, '今年も、草の味がします');
 });
 
-test('流れ：6つの粥とも火加減が3回、拍が重ならない', () => {
-  for (const r of ['nana', 'azuki', 'bubur', 'congee', 'caldo', 'oats']) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
+test('流れ：11の粥とも火加減が3回、拍が重ならない', () => {
+  for (const r of Object.keys(RECIPES)) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
     T.notes.forEach((n, i) => { const s = T.sections.find(q => n.b >= q.from && n.b < q.from + q.len); assert.notEqual(s.type, 'fire'); assert.ok(n.b + (n.dur || 0) <= s.from + s.len); if (i) assert.ok(n.b >= T.notes[i - 1].b + (T.notes[i - 1].dur || .5)); }); }
   assert.equal(timeline('nana').notes.length, 50);
 });
@@ -62,3 +62,8 @@ test('混ぜ具合と、だま', () => {
   assert.equal(judgeLump(1), 'fine'); assert.equal(judgeLump(1.5), 'mid'); assert.equal(judgeLump(2.5), 'bad');
   const g = Array(24).fill('fine'); assert.equal(verdict(3, g, 'congee').rank, 'best'); assert.equal(verdict(1, g, 'caldo').why[0], 'paleG'); assert.equal(verdict(5, g, 'caldo').rank, 'best'); assert.equal(verdict(11, g, 'oats').why[0], 'stiff');
 });
+test('煎る、こする、なぞる', () => {
+  assert.equal(judgeRoast(1), 'fine'); assert.equal(judgeRoast(.7), 'mid'); assert.equal(judgeRoast(1.5), 'bad'); assert.equal(judgeRub(1, 2), 'fine'); assert.equal(judgeRub(1, .1), 'bad'); assert.equal(judgeRub(0, 0), 'fine'); assert.equal(judgeRub(0, 2), 'bad'); assert.equal(judgeTrace(.1), 'fine'); assert.equal(judgeTrace(1), 'bad');
+});
+test('題名は言語ごとに、日本語だけ七草粥', () => { assert.equal(LANGS.ja.title, '七草粥'); for (const [l, s] of Object.entries(LANGS)) assert.ok(s.n1 && (l === 'ja' || s.title !== s.n1), l); });
+test('米でない粥には、米の言葉を使わない', () => { const g = Array(24).fill('fine'); assert.deepEqual(verdict(1, g, 'polenta', { over: 2, hold: 1 }).why, ['boiled']); assert.deepEqual(verdict(1, g, 'uji', { over: 0, hold: 0 }).why, ['weak']); });

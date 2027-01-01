@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bouillie de riz aux sept herbes | Jeu de cuisine</title>
+<title>Bouillie de riz | Jeu de cuisine</title>
 <meta name="description" content="Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.">
 <meta name="theme-color" content="#17202b">
 <link rel="canonical" href="https://techgymjp.github.io/nanakusa/fr/">
@@ -30,8 +30,8 @@
 <link rel="alternate" hreflang="ta" href="https://techgymjp.github.io/nanakusa/ta/">
 <link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/nanakusa/en/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Bouillie de riz aux sept herbes">
-<meta property="og:title" content="Bouillie de riz aux sept herbes | Jeu de cuisine">
+<meta property="og:site_name" content="Bouillie de riz">
+<meta property="og:title" content="Bouillie de riz | Jeu de cuisine">
 <meta property="og:description" content="Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.">
 <meta property="og:url" content="https://techgymjp.github.io/nanakusa/fr/">
 <meta property="og:locale" content="fr_FR">
@@ -39,9 +39,9 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bouillie de riz aux sept herbes">
+<meta property="og:image:alt" content="Bouillie de riz">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bouillie de riz aux sept herbes | Jeu de cuisine">
+<meta name="twitter:title" content="Bouillie de riz | Jeu de cuisine">
 <meta name="twitter:description" content="Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.">
 <meta name="twitter:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -56,7 +56,7 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <section id="title">
-  <h1>Bouillie de riz aux sept herbes</h1>
+  <h1>Bouillie de riz</h1>
   <nav>
     <button id="play" class="main" disabled>Préparation</button>
     <button id="today" disabled>Le bol du jour</button>
@@ -75,6 +75,11 @@
       <button data-recipe="congee"><img src="../assets/bowl-congee.jpg" alt="" width="240" height="240"><span>Congee cantonais</span></button>
       <button data-recipe="caldo"><img src="../assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>Arroz caldo philippin</span></button>
       <button data-recipe="oats"><img src="../assets/bowl-oats.jpg" alt="" width="240" height="240"><span>Porridge d’avoine</span></button>
+      <button data-recipe="hobak"><img src="../assets/bowl-hobak.jpg" alt="" width="240" height="240"><span>Hobakjuk</span></button>
+      <button data-recipe="kasha"><img src="../assets/bowl-kasha.jpg" alt="" width="240" height="240"><span>Kacha</span></button>
+      <button data-recipe="uji"><img src="../assets/bowl-uji.jpg" alt="" width="240" height="240"><span>Uji</span></button>
+      <button data-recipe="khichdi"><img src="../assets/bowl-khichdi.jpg" alt="" width="240" height="240"><span>Khichdi</span></button>
+      <button data-recipe="polenta"><img src="../assets/bowl-polenta.jpg" alt="" width="240" height="240"><span>Polenta</span></button>
     </div>
     <button id="pickBack">Retour</button>
   </div>
@@ -95,6 +100,11 @@
       <li><img src="../assets/bowl-congee.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Congee cantonais</h3><p>Bouillie de riz de Canton, en Chine. Suivez la lumière autour de la marmite et le riz fond jusqu’à devenir lisse.</p></div></li>
       <li><img src="../assets/bowl-caldo.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Arroz caldo philippin</h3><p>Bouillie de riz au poulet des Philippines. Glissez à gauche et à droite en rythme pour faire revenir d’abord le gingembre, puis le reste.</p></div></li>
       <li><img src="../assets/bowl-oats.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Porridge d’avoine</h3><p>Bouillie d’avoine. Gardez la main en mouvement et écrasez chaque grumeau à la cuillère.</p></div></li>
+      <li><img src="../assets/bowl-hobak.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Hobakjuk</h3><p>Bouillie de potiron coréenne. Touchez chaque morceau en rythme, juste quand son anneau se ferme.</p></div></li>
+      <li><img src="../assets/bowl-kasha.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Kacha</h3><p>Bouillie de sarrasin d’Europe de l’Est. Elle ne grille que si vous maintenez. Lâchez quand c’est doré.</p></div></li>
+      <li><img src="../assets/bowl-uji.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Uji</h3><p>Bouillie de millet d’Afrique de l’Est. Frottez pour la faire mousser tant que le tambour joue, puis ne bougez plus.</p></div></li>
+      <li><img src="../assets/bowl-khichdi.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Khichdi</h3><p>Riz aux lentilles d’Inde. Comptez 3-2-2 et ajoutez d’abord les épices, puis le reste.</p></div></li>
+      <li><img src="../assets/bowl-polenta.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Polenta</h3><p>Bouillie de maïs italienne. Restez près de la lumière qui dessine un huit.</p></div></li>
     </ul>
     <p id="snd">Jouez avec le son.</p>
     <button id="guideBack" class="main">Retour</button>
@@ -123,7 +133,7 @@
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"fr","url":"https://techgymjp.github.io/nanakusa/fr/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Français","title":"Bouillie de riz aux sept herbes","genre":"Jeu de cuisine","desc":"Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.","loading":"Préparation","play":"Commencer","how":"Comment jouer","back":"Retour","cal":"Touchez 4 fois en rythme","pour":"Glissez les herbes dans la marmite","serve":"Au plus vert, amenez le bol à la marmite","best":"Ahh. Un bol au plus vert","mid":"Délicieux. À un rien près","fail":"Cette année encore, ça a un goût d’herbe","early":"Trop tôt : les herbes sont dures","late":"Trop tard : le vert est parti","fade":"Le vert a un peu pâli","coarse":"Il reste de gros morceaux","uneven":"Les herbes sont inégales","again":"Encore un bol","share":"Partager","h1":"Hacher","b1":"Touchez la planche en rythme. Dans le temps, les herbes deviennent fines. À côté, il reste de gros morceaux.","h2":"Verser","b2":"Glissez du doigt les herbes hachées dans la marmite.","h3":"Servir","b3":"Quand le vert s’étend, amenez le bol à la marmite. Trop tôt, les herbes sont dures. Trop tard, elles brunissent.","snd":"Jouez avec le son.","pc":"Sur ordinateur : clic ou Espace pour hacher (maintenez pour les haricots). Flèches gauche et droite pour le feu. Glissez ou flèche vers le haut pour verser et servir.","fire":"Déplacez le bois. Gardez la mousse au bord","hf":"Le feu","bf":"Trois fois, entre deux hachages, la mousse monte. Bois à droite : plus fort ; à gauche : plus doux. Gardez-la au bord du débordement et le riz s’ouvre comme une fleur.","core":"Ça a débordé : le riz est resté dur au cœur","thin":"Le riz ne s’est pas assez ouvert","pick":"Choisissez une bouillie","n2":"Bouillie aux haricots rouges","n3":"Bubur Ayam","today":"Le bol du jour","save":"Enregistrer l’image","grind":"Appuyez en rythme, relâchez au bout de la barre","pourA":"Glissez les haricots dans la marmite","serveA":"Au plus rouge, amenez le bol à la marmite","bestA":"Ahh. Un bol au plus rouge","failA":"Cette année encore, ça a un goût de haricot","pale":"Trop tôt : le rouge est pâle","dark":"Trop tard : la couleur s’est troublée","lumpy":"Il reste des haricots entiers","b5":"Appuyez le pilon en rythme et relâchez au bout de la barre. Le rouge s’intensifie si vous attendez un peu.","top":"Écoutez, puis refaites le rythme pour garnir","serveB":"Servez avant que les chips ramollissent","bestB":"Ahh. Un bol plein de vie","failB":"Aujourd’hui encore, un goût de simple bouillie","off":"Des garnitures sont tombées à côté","soggy":"Les chips ont ramolli","b6":"Bouillie de poulet indonésienne. Cuisez d’abord, puis refaites le rythme entendu pour poser chaque garniture.","home":"Accueil","n4":"Congee cantonais","n5":"Arroz caldo philippin","n6":"Porridge d’avoine","best4":"Ahh. Un bol doux comme la soie","best5":"Ahh. Un bol doré qui réchauffe à cœur","best6":"Ahh. Pas un seul grumeau","stir":"Suivez la lumière et remuez sans arrêt","lump":"Trouvez les grumeaux et écrasez-les","toss":"Glissez dans le sens de la flèche, en rythme","pourG":"Glissez le tout dans la marmite","serveG":"Au plus doré, amenez le bol à la marmite","serveC":"Amenez le bol à la marmite avant que ça fige","paleG":"Trop tôt : le doré est pâle","burnt":"Une partie a brûlé","grainy":"Il reste des grains entiers","lumps":"Il reste des grumeaux","stiff":"Trop tard : ça a figé","b7":"Bouillie de riz de Canton, en Chine. Suivez la lumière autour de la marmite et le riz fond jusqu’à devenir lisse.","b8":"Bouillie de riz au poulet des Philippines. Glissez à gauche et à droite en rythme pour faire revenir d’abord le gingembre, puis le reste.","b9":"Bouillie d’avoine. Gardez la main en mouvement et écrasez chaque grumeau à la cuillère."}}</script>
+<script type="application/json" id="data">{"lang":"fr","url":"https://techgymjp.github.io/nanakusa/fr/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Français","title":"Bouillie de riz","genre":"Jeu de cuisine","desc":"Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.","loading":"Préparation","play":"Commencer","how":"Comment jouer","back":"Retour","cal":"Touchez 4 fois en rythme","pour":"Glissez les herbes dans la marmite","serve":"Au plus vert, amenez le bol à la marmite","best":"Ahh. Un bol au plus vert","mid":"Délicieux. À un rien près","fail":"Cette année encore, ça a un goût d’herbe","early":"Trop tôt : les herbes sont dures","late":"Trop tard : le vert est parti","fade":"Le vert a un peu pâli","coarse":"Il reste de gros morceaux","uneven":"Les herbes sont inégales","again":"Encore un bol","share":"Partager","h1":"Hacher","b1":"Touchez la planche en rythme. Dans le temps, les herbes deviennent fines. À côté, il reste de gros morceaux.","h2":"Verser","b2":"Glissez du doigt les herbes hachées dans la marmite.","h3":"Servir","b3":"Quand le vert s’étend, amenez le bol à la marmite. Trop tôt, les herbes sont dures. Trop tard, elles brunissent.","snd":"Jouez avec le son.","pc":"Sur ordinateur : clic ou Espace pour hacher (maintenez pour les haricots). Flèches gauche et droite pour le feu. Glissez ou flèche vers le haut pour verser et servir.","fire":"Déplacez le bois. Gardez la mousse au bord","hf":"Le feu","bf":"Trois fois, entre deux hachages, la mousse monte. Bois à droite : plus fort ; à gauche : plus doux. Gardez-la au bord du débordement et le riz s’ouvre comme une fleur.","core":"Ça a débordé : le riz est resté dur au cœur","thin":"Le riz ne s’est pas assez ouvert","pick":"Choisissez une bouillie","n2":"Bouillie aux haricots rouges","n3":"Bubur Ayam","today":"Le bol du jour","save":"Enregistrer l’image","grind":"Appuyez en rythme, relâchez au bout de la barre","pourA":"Glissez les haricots dans la marmite","serveA":"Au plus rouge, amenez le bol à la marmite","bestA":"Ahh. Un bol au plus rouge","failA":"Cette année encore, ça a un goût de haricot","pale":"Trop tôt : le rouge est pâle","dark":"Trop tard : la couleur s’est troublée","lumpy":"Il reste des haricots entiers","b5":"Appuyez le pilon en rythme et relâchez au bout de la barre. Le rouge s’intensifie si vous attendez un peu.","top":"Écoutez, puis refaites le rythme pour garnir","serveB":"Servez avant que les chips ramollissent","bestB":"Ahh. Un bol plein de vie","failB":"Aujourd’hui encore, un goût de simple bouillie","off":"Des garnitures sont tombées à côté","soggy":"Les chips ont ramolli","b6":"Bouillie de poulet indonésienne. Cuisez d’abord, puis refaites le rythme entendu pour poser chaque garniture.","home":"Accueil","n4":"Congee cantonais","n5":"Arroz caldo philippin","n6":"Porridge d’avoine","best4":"Ahh. Un bol doux comme la soie","best5":"Ahh. Un bol doré qui réchauffe à cœur","best6":"Ahh. Pas un seul grumeau","stir":"Suivez la lumière et remuez sans arrêt","lump":"Trouvez les grumeaux et écrasez-les","toss":"Glissez dans le sens de la flèche, en rythme","pourG":"Glissez le tout dans la marmite","serveG":"Au plus doré, amenez le bol à la marmite","serveC":"Amenez le bol à la marmite avant que ça fige","paleG":"Trop tôt : le doré est pâle","burnt":"Une partie a brûlé","grainy":"Il reste des grains entiers","lumps":"Il reste des grumeaux","stiff":"Trop tard : ça a figé","b7":"Bouillie de riz de Canton, en Chine. Suivez la lumière autour de la marmite et le riz fond jusqu’à devenir lisse.","b8":"Bouillie de riz au poulet des Philippines. Glissez à gauche et à droite en rythme pour faire revenir d’abord le gingembre, puis le reste.","b9":"Bouillie d’avoine. Gardez la main en mouvement et écrasez chaque grumeau à la cuillère.","n1":"Bouillie de riz aux sept herbes","n7":"Hobakjuk","n8":"Kacha","n9":"Uji","n10":"Khichdi","n11":"Polenta","best7":"Ahh. Un bol d’un jaune éclatant","best8":"Ahh. Un bol au parfum grillé","best9":"Ahh. Un bol léger et mousseux","best10":"Ahh. Un bol qui crépite d’épices","best11":"Ahh. Un bol brillant et soyeux","mash":"Touchez le potiron quand l’anneau se ferme","roast":"Maintenez pour griller, lâchez quand c’est doré","rub":"Frottez tant que le tambour joue. Il s’arrête : stop","tala":"Ajoutez les épices en comptant 3-2-2","eight":"Suivez la lumière en dessinant un huit","b10":"Bouillie de potiron coréenne. Touchez chaque morceau en rythme, juste quand son anneau se ferme.","b11":"Bouillie de sarrasin d’Europe de l’Est. Elle ne grille que si vous maintenez. Lâchez quand c’est doré.","b12":"Bouillie de millet d’Afrique de l’Est. Frottez pour la faire mousser tant que le tambour joue, puis ne bougez plus.","b13":"Riz aux lentilles d’Inde. Comptez 3-2-2 et ajoutez d’abord les épices, puis le reste.","b14":"Bouillie de maïs italienne. Restez près de la lumière qui dessine un huit.","boiled":"Ça a débordé","weak":"Il manquait de feu"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

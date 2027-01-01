@@ -1,4 +1,5 @@
 import { CFG } from './config.js';
+import { timeline } from './rules.js';
 // 音はすべて読み込み中に計算して作る（通信なし）。手拍子と木の音が中心。
 const SR = 32000;
 let ctx, out, buf = {};
@@ -45,8 +46,8 @@ export async function load() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   ctx = new AC({ latencyHint: 'interactive' });
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(ctx.destination);
-  out = ctx.createGain(); out.gain.value = .76; out.connect(comp);
-  music = ctx.createGain(); music.gain.value = .72; music.connect(comp);
+  out = ctx.createGain(); out.gain.value = .71; out.connect(comp);
+  music = ctx.createGain(); music.gain.value = .67; music.connect(comp);
   echo = ctx.createDelay(.5); echo.delayTime.value = .19; const fb = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain(); fb.gain.value = .34; lp.frequency.value = 2100; wet.gain.value = .3; music.connect(echo); echo.connect(lp).connect(fb).connect(echo); lp.connect(wet).connect(comp);
   const make = {
     clap: () => norm(clap(), .42),
@@ -121,16 +122,31 @@ const SONG = {
     tune: [[[4, 78, 1.5], [5.5, 76, .5], [6, 74, 2], [8, 71, 1], [9, 74, 1], [10, 76, 1.8]], [[0, 81, 2], [2, 78, 1], [3, 76, 1], [4, 74, 2], [6, 71, 2], [8, 76, 2], [10, 74, 1.8]], [[0, 83, 1], [1, 81, 1], [2, 78, 2], [4, 81, 1.5], [5.5, 78, .5], [6, 76, 2], [8, 74, 1], [9, 76, 1], [10, 69, 1.8]], [[0, 86, 2], [2, 83, 1], [3, 81, 1], [4, 78, 2], [6, 81, 2], [8, 78, 1], [9, 76, 1], [10, 74, 1.5]]] },
   caldo: { arp: [[60, 64, 67, 72, 67, 64, 72, 67], [65, 69, 72, 77, 72, 69, 77, 72], [67, 71, 74, 77, 74, 71, 67, 71]], bass: [48, 53, 55], g: .36, clave: [0, 1.5, 3],
     tune: [[[4, 72, .5], [4.5, 74, .5], [5, 76, 1], [6, 79, 1.5], [8, 77, 1], [9, 76, .5], [9.5, 74, .5], [10, 71, 1.5]], [[0, 76, 1], [1, 79, .5], [1.5, 76, 1], [3, 72, 1], [4, 77, 1], [5, 81, .5], [5.5, 77, 1], [8, 79, 1], [9, 77, 1], [10, 74, 1.5]], [[0, 84, 1], [1, 83, .5], [1.5, 79, 1.5], [4, 81, 1], [5, 79, .5], [5.5, 77, 1.5], [8, 79, .5], [8.5, 81, .5], [9, 83, 1], [10, 79, 1.5]], [[0, 84, .5], [.5, 83, .5], [1, 84, 1], [2, 79, 2], [4, 81, .5], [4.5, 79, .5], [5, 81, 1], [6, 77, 2], [8, 83, 1], [9, 81, 1], [10, 84, 1.5]]] },
+  // ホバク：ゆったりした5音。鍵は長短（長い・短い）のはずみ
+  hobak: { arp: [[55, 62, 67, 69, 74, 69, 67, 62], [57, 64, 69, 72, 76, 72, 69, 64], [52, 59, 64, 67, 71, 67, 64, 59]], bass: [43, 45, 40], g: .36, drum: [0, 1.5, 2, 3.5],
+    tune: [[[4, 79, 1.5], [5.5, 81, .5], [6, 76, 2], [8, 74, 1], [9, 76, 1], [10, 79, 1.8]], [[0, 81, 1.5], [1.5, 84, .5], [2, 81, 2], [4, 79, 1], [5, 76, 1], [6, 74, 2], [8, 76, 1.5], [9.5, 74, .5], [10, 71, 1.8]], [[0, 86, 2], [2, 84, 1], [3, 81, 1], [4, 84, 1.5], [5.5, 81, .5], [6, 79, 2], [8, 76, 1], [9, 79, 1], [10, 83, 1.8]], [[0, 79, 1], [1, 81, 1], [2, 84, 2], [4, 86, 1.5], [5.5, 84, .5], [6, 81, 2], [8, 79, 1], [9, 76, 1], [10, 79, 1.5]]] },
+  // カーシャ：短調。つま弾きの細かい音
+  kasha: { arp: [[57, 69, 64, 69, 60, 69, 64, 69], [62, 69, 65, 69, 62, 74, 65, 69], [52, 68, 64, 71, 59, 68, 64, 71]], bass: [45, 50, 40], g: .36, drum: [0, 2],
+    tune: [[[4, 74, 1], [5, 77, 1], [6, 76, .5], [6.5, 74, .5], [7, 72, 1], [8, 71, 1], [9, 76, 1], [10, 68, 1.8]], [[0, 69, 1], [1, 72, .5], [1.5, 76, .5], [2, 81, 2], [4, 77, 1], [5, 74, 1], [6, 77, 1], [7, 81, 1], [8, 80, 1], [9, 76, 1], [10, 71, 1.8]], [[0, 84, 1], [1, 83, .5], [1.5, 81, .5], [2, 76, 2], [4, 81, 1], [5, 79, .5], [5.5, 77, .5], [6, 74, 2], [8, 76, .5], [8.5, 77, .5], [9, 76, 1], [10, 80, 1.8]], [[0, 81, .5], [.5, 83, .5], [1, 84, 1], [2, 81, 1], [3, 76, 1], [4, 86, 1], [5, 84, .5], [5.5, 81, .5], [6, 77, 2], [8, 80, 1], [9, 83, 1], [10, 81, 1.5]]] },
+  // ウジ：こする間は太鼓が走り、休みの間は止まる（下の beat）
+  uji: { arp: [[60, 67, 72, 76, 67, 72, 76, 79], [57, 64, 69, 72, 64, 69, 72, 76], [55, 62, 67, 71, 62, 67, 71, 74]], bass: [48, 45, 43], g: .34, drum: [], tune: [] },
+  // ポレンタ：ゆれる長調
+  polenta: { arp: [[55, 67, 71, 67, 74, 71, 67, 71], [60, 67, 72, 67, 76, 72, 67, 72], [50, 66, 69, 66, 72, 69, 66, 69]], bass: [43, 48, 50], g: .34, drum: [0, 1, 2, 3],
+    tune: [[[4, 79, 1], [5, 76, 1], [6, 84, 1.5], [7.5, 83, .5], [8, 81, 1], [9, 78, 1], [10, 81, 1.8]], [[0, 83, 1.5], [1.5, 86, .5], [2, 83, 1], [3, 79, 1], [4, 84, 1.5], [5.5, 83, .5], [6, 79, 2], [8, 78, 1], [9, 81, 1], [10, 74, 1.8]], [[0, 74, .5], [.5, 79, .5], [1, 83, 1], [2, 86, 2], [4, 88, 1], [5, 86, .5], [5.5, 84, .5], [6, 79, 2], [8, 81, 1], [9, 84, 1], [10, 78, 1.8]], [[0, 86, 1], [1, 83, 1], [2, 79, 1], [3, 83, 1], [4, 84, .5], [4.5, 86, .5], [5, 84, 1], [6, 79, 2], [8, 81, 1], [9, 78, 1], [10, 79, 1.5]]] },
   oats: { arp: [[62, 69, 74, 69, 78, 74, 69, 74], [60, 67, 72, 67, 76, 72, 67, 72], [62, 69, 74, 69, 78, 76, 74, 69]], bass: [50, 48, 50], g: .3, drum: [0, .5, 1, 2, 2.5, 3],
     tune: [[[4, 79, .5], [4.5, 76, .5], [5, 72, 1], [6, 76, 1], [7, 79, 1], [8, 78, .5], [8.5, 76, .5], [9, 74, 2.5]], [[0, 74, .5], [.5, 78, .5], [1, 81, 1], [2, 78, .5], [2.5, 81, .5], [3, 78, 1], [4, 79, .5], [4.5, 76, .5], [5, 79, 1], [6, 84, 1], [7, 79, 1], [8, 78, .5], [8.5, 79, .5], [9, 81, 2]], [[0, 86, 1], [1, 81, .5], [1.5, 78, .5], [2, 81, 1], [3, 86, 1], [4, 84, .5], [4.5, 83, .5], [5, 84, 1], [6, 79, 2], [8, 81, .5], [8.5, 79, .5], [9, 78, 1], [10, 76, 1]], [[0, 86, .5], [.5, 84, .5], [1, 81, 1], [2, 84, .5], [2.5, 81, .5], [3, 79, 1], [4, 76, .5], [4.5, 79, .5], [5, 84, 1], [6, 79, 1], [7, 76, 1], [8, 78, .5], [8.5, 76, .5], [9, 74, 2]]] },
 };
+// キチュリ：3・2・2 の7つ割り。半拍ずつ数える
+const KH = [[62, 69, 74, 66, 69, 67, 69], [60, 67, 72, 64, 67, 69, 72]], KH_T = [[[7, 78, 3], [10, 76, 2], [12, 74, 2], [14, 79, 3], [17, 78, 2], [19, 76, 2], [21, 74, 6]], [[0, 74, 3], [3, 78, 2], [5, 81, 2], [7, 79, 3], [10, 78, 4], [14, 76, 3], [17, 79, 2], [19, 76, 2], [21, 74, 3], [24, 69, 4]], [[0, 81, 3], [3, 83, 2], [5, 86, 2], [7, 84, 3], [10, 81, 4], [14, 83, 3], [17, 81, 2], [19, 78, 2], [21, 79, 3], [24, 76, 4]], [[0, 86, 3], [3, 84, 2], [5, 83, 2], [7, 84, 1], [8, 83, 1], [9, 81, 1], [10, 79, 4], [14, 81, 3], [17, 78, 2], [19, 79, 2], [21, 81, 3], [24, 86, 3]]];
 // ブブル：青銅の鍵盤の、からみ合う細かい音
 const B_A = [72, 76, 79, 76, 81, 79, 76, 74], B_B = [60, 67, 64, 69];
 
 /** 1拍ぶんの伴奏。sec=区切り、p=その中の拍、level=進み具合(0〜6) */
+const UJI = [0, 1, 2, 3].map(k => timeline('uji').notes.filter(n => n.k === k).map(n => n.go));
 export function beat(recipe, sec, p, at, spb, level, last) {
   const on = (i, m, d, g, l = 1) => tone(i, m, at + d * spb, g, l * spb);
   if (sec.type === 'chop') { for (const q of CFG.chops[sec.k]) if (Math.floor(q) === p) play('clap', at + (q - p) * spb, q === p ? .95 : .55); } // 手本の手拍子：トトトン
+  else if (sec.type === 'tala') { for (const q of [0, 1]) { const c = (p * 2 + q) % 7; if (c === 0 || c === 3 || c === 5) play('clap', at + q * spb / 2, c ? .6 : 1); } }
   else play('clap', at, p % 4 === 0 ? .9 : .5);
   if (sec.type === 'fire') { // 火加減：太鼓が詰めて、落ち着かない
     on('taiko', 0, 0, .5 + p * .05); on('taiko', 0, .5, .28 + p * .04); if (p > 4) { on('taiko', 0, .25, .25); on('taiko', 0, .75, .25); }
@@ -145,7 +161,10 @@ export function beat(recipe, sec, p, at, spb, level, last) {
   } else if (recipe === 'azuki') {
     for (const q of [0, 1]) on('koto', A_ARP[(p * 2 + q) % 8] + (p >= 8 ? 2 * (q ? 0 : 0) : 0), q / 2, .36); if (p % 4 === 0) { on('koto', [45, 48, 50][p / 4 % 3], 0, .7); on('taiko', 0, 0, .5); }
     for (const [q, m, l] of A_TUNE[sec.k] || []) if (Math.floor(q) === p) on('flute', m, q - p, .45, l);
+  } else if (recipe === 'khichdi') {
+    for (const q of [0, 1]) { const h = p * 2 + q, c = h % 7, r = (h / 7 | 0) % 2; on('koto', KH[r][c], q / 2, .36); if (!c) { on('koto', r ? 48 : 50, q / 2, .7); on('taiko', 0, q / 2, .6); } if (c === 3 || c === 5) on('taiko', 0, q / 2, .34); for (const [x, m, l] of KH_T[sec.k] || []) if (x === h) on('flute', m, q / 2, .45, l / 2); }
   } else if (SONG[recipe]) {
+    if (sec.type === 'rub') { const go = UJI[sec.k]?.[p >> 1]; if (!go) { if (p % 2 === 0) on('koto', 48, 0, .5); return; } for (let q = 0; q < 4; q++) on('taiko', 0, q / 4, q % 2 ? .22 : .42); on('flute', [79, 76, 74, 81, 79, 84][(p + sec.k * 2) % 6], 0, .4, .9); }
     const s = SONG[recipe], bar = p >> 2; for (const q of [0, 1]) on('koto', s.arp[bar][(p % 4) * 2 + q], q / 2, s.g); if (p % 4 === 0) on('koto', s.bass[bar], 0, .7);
     for (const q of s.drum || [0, 2.5]) if (Math.floor(q) === p % 4) on('taiko', 0, q % 1, q ? .3 : .55); for (const q of s.clave || []) if (Math.floor(q) === p % 4) play('tool1', at + (q % 1) * spb, 1.4);
     for (const [q, m, l] of s.tune[sec.k] || []) if (Math.floor(q) === p) on('flute', m, q - p, .45, l);
@@ -154,8 +173,8 @@ export function beat(recipe, sec, p, at, spb, level, last) {
   }
 }
 /** 放つ直前に、音楽を消す */
-export function hush(at) { const g = music.gain; g.cancelScheduledValues(0); g.setValueAtTime(.72, at); g.linearRampToValueAtTime(0, at + .22); }
-export function musicOn(sec = .3) { const g = music.gain; g.cancelScheduledValues(0); g.setTargetAtTime(.72, ctx.currentTime, sec); }
+export function hush(at) { const g = music.gain; g.cancelScheduledValues(0); g.setValueAtTime(.67, at); g.linearRampToValueAtTime(0, at + .22); }
+export function musicOn(sec = .3) { const g = music.gain; g.cancelScheduledValues(0); g.setTargetAtTime(.67, ctx.currentTime, sec); }
 export function musicOff(sec = .1) { const g = music.gain; g.cancelScheduledValues(0); g.setTargetAtTime(0, ctx.currentTime, sec); }
 
 // 題名と出来上がりで流れる、ゆっくりした曲。16拍で一回り

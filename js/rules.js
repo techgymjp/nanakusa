@@ -1,4 +1,4 @@
-import { CFG, FIRE, RECIPES, STIR, LUMP } from './config.js';
+import { CFG, FIRE, RECIPES, STIR, LUMP, ROAST, RUB, TRACE } from './config.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** 拍とのずれ → 出来。w は判定の広さの倍率 */
@@ -34,12 +34,28 @@ export function timeline(recipe) {
   if (recipe === 'congee') for (let k = 0; k < 4; k++) { for (let i = 0; i < 12; i += 2) notes.push({ b: b + i, k, first: !i }); sec('stir', 12, k); if (k < 3) fire(k); }
   if (recipe === 'caldo') { let d = 0; for (let k = 0; k < 4; k++) { for (let i = 0; i < 12; i++) if (i % 4 !== 3) notes.push({ b: b + i, k, dir: d++ % 2 ? 1 : -1 }); sec('toss', 12, k); if (k < 3) fire(k); } }
   if (recipe === 'oats') for (let k = 0; k < 4; k++) { for (const i of [0, 2, 4, 5.5, 7, 9]) { const a = notes.length * 2.4, r = .3 + .55 * ((notes.length ** 2 * .37) % 1); notes.push({ b: b + i, k, x: Math.cos(a) * r, z: Math.sin(a) * r }); } sec('lump', 12, k); if (k < 3) fire(k); }
+  if (recipe === 'hobak') for (let k = 0; k < 4; k++) { // 見えている場所を、拍でたたく
+    for (const i of [[0, 2, 4, 6, 8, 10], [0, 1, 2, 4, 5, 6, 8, 10], [0, 1, 2, 4, 5, 6, 8, 9, 10], [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]][k]) { const n = notes.length, a = n * 2.4 + 1, r = .35 + .45 * ((n ** 2 * .37 + .2) % 1); notes.push({ b: b + i, k, x: Math.cos(a) * r, z: Math.sin(a) * r }); }
+    sec('mash', 12, k); if (k < 3) fire(k);
+  }
+  if (recipe === 'kasha') for (let k = 0; k < 4; k++) { for (const i of [0, 4, 8]) { const n = notes.length; notes.push({ b: b + i, k, slot: 3.7, T: 1.5 + 1.3 * ((n ** 2 * .37 + .3) % 1) }); } sec('roast', 12, k); if (k < 3) fire(k); } // 煎れる速さは毎回ちがう
+  if (recipe === 'uji') for (let k = 0; k < 4; k++) { [[1, 1, 0, 1, 1, 0], [1, 0, 1, 1, 0, 1], [1, 0, 1, 0, 1, 1], [1, 1, 0, 1, 0, 1]][k].forEach((go, i) => notes.push({ b: b + i * 2, k, go, dur: 2 })); sec('rub', 12, k); if (k < 3) fire(k); }
+  if (recipe === 'khichdi') for (let k = 0; k < 4; k++) { for (let c = 0; c < 4; c++) for (const q of [0, 1.5, 2.5]) notes.push({ b: b + c * 3.5 + q, k }); sec('tala', 14, k); if (k < 3) fire(k); } // 3・2・2 の変拍子
+  if (recipe === 'polenta') for (let k = 0; k < 4; k++) { for (let i = 0; i < 12; i += 2) notes.push({ b: b + i, k, first: !i }); sec('eight', 12, k); if (k < 3) fire(k); }
   return { sections, notes, total: b };
 }
 
 const within = (v, [a, b]) => v >= a && v <= b;
 /** 混ぜ具合：ratio は目標の角度に対する割合 */
 export const judgeStir = r => within(r, STIR.fine) ? 'fine' : within(r, STIR.mid) ? 'mid' : 'bad';
+const grade = (v, { fine, mid }) => v <= fine ? 'fine' : v <= mid ? 'mid' : 'bad';
+/** 煎り具合 */
+export const judgeRoast = r => within(r, ROAST.fine) ? 'fine' : within(r, ROAST.mid) ? 'mid' : 'bad';
+/** こする・止まる */
+export const judgeRub = (go, d) => go ? (d >= RUB.go[0] ? 'fine' : d >= RUB.go[1] ? 'mid' : 'bad') : d <= RUB.stop[0] ? 'fine' : d <= RUB.stop[1] ? 'mid' : 'bad';
+export const judgeTrace = d => grade(d, TRACE);
+/** 8の字の道。b は区切りの頭からの拍。後の節ほど速い */
+export const eight = (b, k = 0) => { const a = b / (6 - k * .5) * 2 * Math.PI; return [Math.sin(a) * .86, Math.sin(a * 2) * .5]; };
 /** だまをつぶすまでの拍数 */
 export const judgeLump = (b, w = 1) => b <= LUMP.fine * w ? 'fine' : b <= LUMP.mid * w ? 'mid' : 'bad';
 
@@ -59,18 +75,23 @@ const WHY = {
   congee: { early: 'stiff', late: 'stiff', coarse: 'grainy', fade: 'stiff', uneven: 'grainy' },
   caldo: { early: 'paleG', late: 'dark', coarse: 'burnt', fade: 'dark', uneven: 'burnt' },
   oats: { early: 'stiff', late: 'stiff', coarse: 'lumps', fade: 'stiff', uneven: 'lumps' },
+  hobak: { early: 'stiff', late: 'stiff', coarse: 'coarse', fade: 'stiff', uneven: 'lumps' },
+  kasha: { early: 'weak', late: 'stiff', coarse: 'burnt', fade: 'stiff', uneven: 'burnt' },
+  uji: { early: 'stiff', late: 'stiff', coarse: 'lumps', fade: 'stiff', uneven: 'lumps' },
+  khichdi: { early: 'paleG', late: 'dark', coarse: 'burnt', fade: 'dark', uneven: 'burnt' },
+  polenta: { early: 'stiff', late: 'stiff', coarse: 'lumps', fade: 'stiff', uneven: 'lumps' },
 };
 /** 椀の出来。数字は画面に出さない。rice: { over: あふれた数, hold: ふちにいた割合 } */
 export function verdict(t, cuts, recipe = 'nana', rice = { over: 0, hold: 1 }) {
-  const n = cuts.length || 1, W = WHY[recipe];
+  const n = cuts.length || 1, W = WHY[recipe], grain = ['nana', 'azuki', 'bubur', 'congee', 'caldo', 'khichdi'].includes(recipe), core = grain ? 'core' : 'boiled', thin = grain ? 'thin' : 'weak'; // 米でない粥は、言い方を変える
   const fine = cuts.filter(c => c === 'fine').length / n, bad = cuts.filter(c => c === 'bad').length / n, why = [];
   if (t < RECIPES[recipe].softAt) why.push(W.early); else if (brown(t, recipe) > CFG.paleUntil) why.push(W.late);
   if (bad > CFG.coarseBad) why.push(W.coarse);
-  if (rice.over >= 2) why.push('core');
+  if (rice.over >= 2) why.push(core);
   if (why.length) return { rank: 'fail', why };
   if (t > RECIPES[recipe].greenUntil) why.push(W.fade);
   if (fine < CFG.evenFine || bad > CFG.evenBad) why.push(W.uneven);
-  if (rice.over) why.push('core'); else if (rice.hold < FIRE.good) why.push('thin');
+  if (rice.over) why.push(core); else if (rice.hold < FIRE.good) why.push(thin);
   return { rank: why.length ? 'mid' : 'best', why };
 }
 
@@ -78,7 +99,7 @@ export function verdict(t, cuts, recipe = 'nana', rice = { over: 0, hold: 1 }) {
 export function daily(date = new Date()) {
   const key = date.toISOString().slice(0, 10); let s = 2166136261; for (const c of key) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0;
   const rnd = () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 >>> 0) / 2 ** 32, order = [0, 1, 2, 3, 4, 5, 6];
-  const recipe = key.endsWith('01-07') ? 'nana' : Object.keys(RECIPES)[Math.floor(date.getTime() / 864e5) % 6];
+  const recipe = key.endsWith('01-07') ? 'nana' : (R => R[Math.floor(date.getTime() / 864e5) % R.length])(Object.keys(RECIPES));
   for (let i = 6; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return { key, recipe, order, seed: rnd() * 6.28 };
 }
