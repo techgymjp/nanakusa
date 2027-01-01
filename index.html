@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script>// 初めて来た人を、端末の言語のページへ送る。言語を選んだことがあれば、それを優先する
+(function () {
+  if (/bot|crawl|spider|preview|facebookexternalhit/i.test(navigator.userAgent)) return;
+  var all = ["ja","en","es","pt","de","fr","it","ko","zh-Hant","id","ru","vi","tr","th","ar","hi","bn","ur","sw","ta"], to;
+  try { to = localStorage.getItem('nanakusa.lang'); } catch (e) {}
+  if (!to) {
+    var want = navigator.languages || [navigator.language || 'en'];
+    for (var i = 0; i < want.length && !to; i++) {
+      var l = want[i].toLowerCase(), b = l.split('-')[0];
+      to = b === 'zh' ? 'zh-Hant' : b === 'in' ? 'id' : all.indexOf(b) >= 0 ? b : '';
+    }
+    to = to || 'en';
+  }
+  if (to !== 'ja' && all.indexOf(to) >= 0) location.replace(to + '/' + location.hash);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七草粥 | 料理ゲーム</title>
+<meta name="description" content="歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。">
+<meta name="theme-color" content="#17202b">
+<link rel="canonical" href="https://techgymjp.github.io/nanakusa/">
+<link rel="alternate" hreflang="ja" href="https://techgymjp.github.io/nanakusa/">
+<link rel="alternate" hreflang="en" href="https://techgymjp.github.io/nanakusa/en/">
+<link rel="alternate" hreflang="es" href="https://techgymjp.github.io/nanakusa/es/">
+<link rel="alternate" hreflang="pt" href="https://techgymjp.github.io/nanakusa/pt/">
+<link rel="alternate" hreflang="de" href="https://techgymjp.github.io/nanakusa/de/">
+<link rel="alternate" hreflang="fr" href="https://techgymjp.github.io/nanakusa/fr/">
+<link rel="alternate" hreflang="it" href="https://techgymjp.github.io/nanakusa/it/">
+<link rel="alternate" hreflang="ko" href="https://techgymjp.github.io/nanakusa/ko/">
+<link rel="alternate" hreflang="zh-Hant" href="https://techgymjp.github.io/nanakusa/zh-Hant/">
+<link rel="alternate" hreflang="id" href="https://techgymjp.github.io/nanakusa/id/">
+<link rel="alternate" hreflang="ru" href="https://techgymjp.github.io/nanakusa/ru/">
+<link rel="alternate" hreflang="vi" href="https://techgymjp.github.io/nanakusa/vi/">
+<link rel="alternate" hreflang="tr" href="https://techgymjp.github.io/nanakusa/tr/">
+<link rel="alternate" hreflang="th" href="https://techgymjp.github.io/nanakusa/th/">
+<link rel="alternate" hreflang="ar" href="https://techgymjp.github.io/nanakusa/ar/">
+<link rel="alternate" hreflang="hi" href="https://techgymjp.github.io/nanakusa/hi/">
+<link rel="alternate" hreflang="bn" href="https://techgymjp.github.io/nanakusa/bn/">
+<link rel="alternate" hreflang="ur" href="https://techgymjp.github.io/nanakusa/ur/">
+<link rel="alternate" hreflang="sw" href="https://techgymjp.github.io/nanakusa/sw/">
+<link rel="alternate" hreflang="ta" href="https://techgymjp.github.io/nanakusa/ta/">
+<link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/nanakusa/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="七草粥">
+<meta property="og:title" content="七草粥 | 料理ゲーム">
+<meta property="og:description" content="歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。">
+<meta property="og:url" content="https://techgymjp.github.io/nanakusa/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://techgymjp.github.io/nanakusa/assets/ogp-ja.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="七草粥">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="七草粥 | 料理ゲーム">
+<meta name="twitter:description" content="歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。">
+<meta name="twitter:image" content="https://techgymjp.github.io/nanakusa/assets/ogp-ja.jpg">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<link rel="stylesheet" href="./style.css">
+<link rel="modulepreload" href="./js/three.min.js">
+<link rel="modulepreload" href="./js/scene.js">
+<link rel="modulepreload" href="./js/audio.js">
+</head>
+<body data-view="title">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1>七草粥</h1>
+  <nav>
+    <button id="play" class="main" disabled>準備中</button>
+    <button id="how">遊び方</button>
+  </nav>
+  <select id="lang" aria-label="Language"><option value="ja" selected>日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="guide">
+  <div>
+    <h2>遊び方</h2>
+    <ol>
+      <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>刻む</h3><p>拍に合わせて、まな板をたたく。合うほど草が細かくなる。外すと大きな切れはしが残る。</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>放つ</h3><p>刻んだ草を、指で鍋へすべらせる。</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>よそう</h3><p>緑が広がったら、椀を鍋へ引く。早すぎると草が硬い。待ちすぎると茶色くなる。</p></div></li>
+    </ol>
+    <p id="snd">音を出して遊んでください。</p>
+    <button id="guideBack" class="main">もどる</button>
+  </div>
+</section>
+
+<section id="hud">
+  <button id="quit" aria-label="もどる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p id="hint" aria-live="polite"></p>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="swipe"></div>
+</section>
+
+<section id="result">
+  <div>
+    <h2 id="line"></h2>
+    <p id="why"></p>
+    <nav>
+      <button id="again" class="main">もう一杯</button>
+      <button id="share">シェア</button>
+    </nav>
+  </div>
+</section>
+
+<script type="application/json" id="data">{"lang":"ja","url":"https://techgymjp.github.io/nanakusa/","herbs":["せり","なずな","ごぎょう","はこべら","ほとけのざ","すずな","すずしろ"],"t":{"name":"日本語","title":"七草粥","genre":"料理ゲーム","desc":"歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。","loading":"準備中","play":"はじめる","how":"遊び方","back":"もどる","cal":"音に合わせて4回たたく","pour":"草を鍋へすべらせる","serve":"いちばん緑の時に、椀を鍋へ","best":"ふう。いちばん緑の一杯","mid":"おいしい。あと少し","fail":"今年も、草の味がします","early":"早すぎて、草が硬い","late":"待ちすぎて、色が落ちた","fade":"緑が少し落ちた","coarse":"大きな切れはしが残った","uneven":"草の大きさがふぞろい","again":"もう一杯","share":"シェア","h1":"刻む","b1":"拍に合わせて、まな板をたたく。合うほど草が細かくなる。外すと大きな切れはしが残る。","h2":"放つ","b2":"刻んだ草を、指で鍋へすべらせる。","h3":"よそう","b3":"緑が広がったら、椀を鍋へ引く。早すぎると草が硬い。待ちすぎると茶色くなる。","snd":"音を出して遊んでください。","pc":"パソコン：クリックかスペースキーで刻む。ドラッグか上矢印キーで、放つ・よそう。"}}</script>
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>

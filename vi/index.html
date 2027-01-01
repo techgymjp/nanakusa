@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cháo bảy loại rau | Trò chơi nấu ăn</title>
+<meta name="description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
+<meta name="theme-color" content="#17202b">
+<link rel="canonical" href="https://techgymjp.github.io/nanakusa/vi/">
+<link rel="alternate" hreflang="ja" href="https://techgymjp.github.io/nanakusa/">
+<link rel="alternate" hreflang="en" href="https://techgymjp.github.io/nanakusa/en/">
+<link rel="alternate" hreflang="es" href="https://techgymjp.github.io/nanakusa/es/">
+<link rel="alternate" hreflang="pt" href="https://techgymjp.github.io/nanakusa/pt/">
+<link rel="alternate" hreflang="de" href="https://techgymjp.github.io/nanakusa/de/">
+<link rel="alternate" hreflang="fr" href="https://techgymjp.github.io/nanakusa/fr/">
+<link rel="alternate" hreflang="it" href="https://techgymjp.github.io/nanakusa/it/">
+<link rel="alternate" hreflang="ko" href="https://techgymjp.github.io/nanakusa/ko/">
+<link rel="alternate" hreflang="zh-Hant" href="https://techgymjp.github.io/nanakusa/zh-Hant/">
+<link rel="alternate" hreflang="id" href="https://techgymjp.github.io/nanakusa/id/">
+<link rel="alternate" hreflang="ru" href="https://techgymjp.github.io/nanakusa/ru/">
+<link rel="alternate" hreflang="vi" href="https://techgymjp.github.io/nanakusa/vi/">
+<link rel="alternate" hreflang="tr" href="https://techgymjp.github.io/nanakusa/tr/">
+<link rel="alternate" hreflang="th" href="https://techgymjp.github.io/nanakusa/th/">
+<link rel="alternate" hreflang="ar" href="https://techgymjp.github.io/nanakusa/ar/">
+<link rel="alternate" hreflang="hi" href="https://techgymjp.github.io/nanakusa/hi/">
+<link rel="alternate" hreflang="bn" href="https://techgymjp.github.io/nanakusa/bn/">
+<link rel="alternate" hreflang="ur" href="https://techgymjp.github.io/nanakusa/ur/">
+<link rel="alternate" hreflang="sw" href="https://techgymjp.github.io/nanakusa/sw/">
+<link rel="alternate" hreflang="ta" href="https://techgymjp.github.io/nanakusa/ta/">
+<link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/nanakusa/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cháo bảy loại rau">
+<meta property="og:title" content="Cháo bảy loại rau | Trò chơi nấu ăn">
+<meta property="og:description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
+<meta property="og:url" content="https://techgymjp.github.io/nanakusa/vi/">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cháo bảy loại rau">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cháo bảy loại rau | Trò chơi nấu ăn">
+<meta name="twitter:description" content="Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.">
+<meta name="twitter:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="modulepreload" href="../js/three.min.js">
+<link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/audio.js">
+</head>
+<body data-view="title">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1>Cháo bảy loại rau</h1>
+  <nav>
+    <button id="play" class="main" disabled>Đang chuẩn bị</button>
+    <button id="how">Cách chơi</button>
+  </nav>
+  <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi" selected>Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="guide">
+  <div>
+    <h2>Cách chơi</h2>
+    <ol>
+      <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Băm</h3><p>Chạm vào thớt theo nhịp. Đúng nhịp thì rau nhỏ mịn. Lệch nhịp thì còn miếng to.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Thả</h3><p>Dùng ngón tay gạt rau đã băm vào nồi.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Múc</h3><p>Khi màu xanh lan ra, kéo bát đến nồi. Sớm quá thì rau cứng. Muộn quá thì rau ngả nâu.</p></div></li>
+    </ol>
+    <p id="snd">Hãy bật âm thanh khi chơi.</p>
+    <button id="guideBack" class="main">Quay lại</button>
+  </div>
+</section>
+
+<section id="hud">
+  <button id="quit" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p id="hint" aria-live="polite"></p>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="swipe"></div>
+</section>
+
+<section id="result">
+  <div>
+    <h2 id="line"></h2>
+    <p id="why"></p>
+    <nav>
+      <button id="again" class="main">Thêm một bát</button>
+      <button id="share">Chia sẻ</button>
+    </nav>
+  </div>
+</section>
+
+<script type="application/json" id="data">{"lang":"vi","url":"https://techgymjp.github.io/nanakusa/vi/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Tiếng Việt","title":"Cháo bảy loại rau","genre":"Trò chơi nấu ăn","desc":"Băm bảy loại rau theo nhịp và múc cháo vào lúc xanh nhất. Một bát, 60 giây.","loading":"Đang chuẩn bị","play":"Bắt đầu","how":"Cách chơi","back":"Quay lại","cal":"Chạm 4 lần theo nhịp","pour":"Gạt rau vào nồi","serve":"Lúc xanh nhất, đưa bát đến nồi","best":"Chà. Bát cháo xanh nhất","mid":"Ngon. Suýt nữa thôi","fail":"Năm nay vẫn có vị cỏ","early":"Sớm quá: rau còn cứng","late":"Muộn quá: màu xanh đã mất","fade":"Màu xanh hơi phai","coarse":"Còn sót miếng to","uneven":"Rau băm không đều","again":"Thêm một bát","share":"Chia sẻ","h1":"Băm","b1":"Chạm vào thớt theo nhịp. Đúng nhịp thì rau nhỏ mịn. Lệch nhịp thì còn miếng to.","h2":"Thả","b2":"Dùng ngón tay gạt rau đã băm vào nồi.","h3":"Múc","b3":"Khi màu xanh lan ra, kéo bát đến nồi. Sớm quá thì rau cứng. Muộn quá thì rau ngả nâu.","snd":"Hãy bật âm thanh khi chơi.","pc":"Trên máy tính: nhấp chuột hoặc nhấn phím cách để băm. Kéo hoặc nhấn mũi tên lên để thả và múc."}}</script>
+<script type="module" src="../js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>일곱 가지 나물 죽 | 요리 게임</title>
+<meta name="description" content="박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.">
+<meta name="theme-color" content="#17202b">
+<link rel="canonical" href="https://techgymjp.github.io/nanakusa/ko/">
+<link rel="alternate" hreflang="ja" href="https://techgymjp.github.io/nanakusa/">
+<link rel="alternate" hreflang="en" href="https://techgymjp.github.io/nanakusa/en/">
+<link rel="alternate" hreflang="es" href="https://techgymjp.github.io/nanakusa/es/">
+<link rel="alternate" hreflang="pt" href="https://techgymjp.github.io/nanakusa/pt/">
+<link rel="alternate" hreflang="de" href="https://techgymjp.github.io/nanakusa/de/">
+<link rel="alternate" hreflang="fr" href="https://techgymjp.github.io/nanakusa/fr/">
+<link rel="alternate" hreflang="it" href="https://techgymjp.github.io/nanakusa/it/">
+<link rel="alternate" hreflang="ko" href="https://techgymjp.github.io/nanakusa/ko/">
+<link rel="alternate" hreflang="zh-Hant" href="https://techgymjp.github.io/nanakusa/zh-Hant/">
+<link rel="alternate" hreflang="id" href="https://techgymjp.github.io/nanakusa/id/">
+<link rel="alternate" hreflang="ru" href="https://techgymjp.github.io/nanakusa/ru/">
+<link rel="alternate" hreflang="vi" href="https://techgymjp.github.io/nanakusa/vi/">
+<link rel="alternate" hreflang="tr" href="https://techgymjp.github.io/nanakusa/tr/">
+<link rel="alternate" hreflang="th" href="https://techgymjp.github.io/nanakusa/th/">
+<link rel="alternate" hreflang="ar" href="https://techgymjp.github.io/nanakusa/ar/">
+<link rel="alternate" hreflang="hi" href="https://techgymjp.github.io/nanakusa/hi/">
+<link rel="alternate" hreflang="bn" href="https://techgymjp.github.io/nanakusa/bn/">
+<link rel="alternate" hreflang="ur" href="https://techgymjp.github.io/nanakusa/ur/">
+<link rel="alternate" hreflang="sw" href="https://techgymjp.github.io/nanakusa/sw/">
+<link rel="alternate" hreflang="ta" href="https://techgymjp.github.io/nanakusa/ta/">
+<link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/nanakusa/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="일곱 가지 나물 죽">
+<meta property="og:title" content="일곱 가지 나물 죽 | 요리 게임">
+<meta property="og:description" content="박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.">
+<meta property="og:url" content="https://techgymjp.github.io/nanakusa/ko/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="일곱 가지 나물 죽">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="일곱 가지 나물 죽 | 요리 게임">
+<meta name="twitter:description" content="박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.">
+<meta name="twitter:image" content="https://techgymjp.github.io/nanakusa/assets/ogp.jpg">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="modulepreload" href="../js/three.min.js">
+<link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/audio.js">
+</head>
+<body data-view="title">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1>일곱 가지 나물 죽</h1>
+  <nav>
+    <button id="play" class="main" disabled>준비 중</button>
+    <button id="how">게임 방법</button>
+  </nav>
+  <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko" selected>한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="guide">
+  <div>
+    <h2>게임 방법</h2>
+    <ol>
+      <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>썰기</h3><p>박자에 맞춰 도마를 두드리세요. 잘 맞을수록 곱게 썰립니다. 빗나가면 큰 조각이 남아요.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>넣기</h3><p>썬 나물을 손가락으로 냄비에 밀어 넣으세요.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>담기</h3><p>푸른빛이 퍼지면 그릇을 냄비로 끌어오세요. 너무 이르면 질기고, 너무 늦으면 갈색이 됩니다.</p></div></li>
+    </ol>
+    <p id="snd">소리를 켜고 즐기세요.</p>
+    <button id="guideBack" class="main">뒤로</button>
+  </div>
+</section>
+
+<section id="hud">
+  <button id="quit" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p id="hint" aria-live="polite"></p>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="swipe"></div>
+</section>
+
+<section id="result">
+  <div>
+    <h2 id="line"></h2>
+    <p id="why"></p>
+    <nav>
+      <button id="again" class="main">한 그릇 더</button>
+      <button id="share">공유</button>
+    </nav>
+  </div>
+</section>
+
+<script type="application/json" id="data">{"lang":"ko","url":"https://techgymjp.github.io/nanakusa/ko/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"한국어","title":"일곱 가지 나물 죽","genre":"요리 게임","desc":"박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.","loading":"준비 중","play":"시작","how":"게임 방법","back":"뒤로","cal":"소리에 맞춰 4번 두드리세요","pour":"나물을 냄비로 밀어 넣으세요","serve":"가장 푸를 때 그릇을 냄비로","best":"후유. 가장 푸른 한 그릇","mid":"맛있어요. 조금만 더","fail":"올해도 풀 맛이 납니다","early":"너무 일러서 나물이 질겨요","late":"너무 늦어 푸른빛이 사라졌어요","fade":"푸른빛이 조금 바랬어요","coarse":"큰 조각이 남았어요","uneven":"나물 크기가 고르지 않아요","again":"한 그릇 더","share":"공유","h1":"썰기","b1":"박자에 맞춰 도마를 두드리세요. 잘 맞을수록 곱게 썰립니다. 빗나가면 큰 조각이 남아요.","h2":"넣기","b2":"썬 나물을 손가락으로 냄비에 밀어 넣으세요.","h3":"담기","b3":"푸른빛이 퍼지면 그릇을 냄비로 끌어오세요. 너무 이르면 질기고, 너무 늦으면 갈색이 됩니다.","snd":"소리를 켜고 즐기세요.","pc":"컴퓨터: 클릭이나 스페이스 키로 썰기. 드래그나 위쪽 화살표로 넣기와 담기."}}</script>
+<script type="module" src="../js/game.js"></script>
+</body>
+</html>
