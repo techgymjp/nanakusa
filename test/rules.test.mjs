@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CFG } from '../js/config.js';
-import { judge, nearest, calibrate, brown, verdict } from '../js/rules.js';
+import { CFG, FIRE } from '../js/config.js';
+import { judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
 import { LANGS, KEYS } from '../tools/i18n.mjs';
 
 test('刻み：0.08以内は細かい、0.15超は大きい', () => {
@@ -37,4 +37,23 @@ test('20言語に全部の文がそろう', () => {
   assert.equal(Object.keys(LANGS).length, 20);
   for (const [l, s] of Object.entries(LANGS)) for (const k of KEYS) assert.ok(s[k], `${l}.${k}`);
   assert.equal(LANGS.ja.fail, '今年も、草の味がします');
+});
+
+test('流れ：3つの粥とも火加減が3回、拍が重ならない', () => {
+  for (const r of ['nana', 'azuki', 'bubur']) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
+    T.notes.forEach((n, i) => { const s = T.sections.find(q => n.b >= q.from && n.b < q.from + q.len); assert.notEqual(s.type, 'fire'); assert.ok(n.b + (n.dur || 0) <= s.from + s.len); if (i) assert.ok(n.b >= T.notes[i - 1].b + (T.notes[i - 1].dur || .5)); }); }
+  assert.equal(timeline('nana').notes.length, 50);
+});
+test('火加減：放っておくとあふれ、加減すればふちで止まる', () => {
+  let f = FIRE.start, max = 0; for (let t = 0; t < 3.8; t += 1 / 60) { f = stepFoam(f, FIRE.heat, t, 1 / 60, 1); max = Math.max(max, f); } assert.ok(max > 1);
+  for (let seed = 0; seed < 6; seed++) { f = FIRE.start; let h = FIRE.heat, on = 0, n = 0; for (let t = 0; t < 3.8; t += 1 / 60) { h += (Math.min(1, Math.max(0, .45 + (.86 - f) * 2)) - h) * .12; f = stepFoam(f, h, t, 1 / 60, 1.5, seed); assert.ok(f < 1); if (t > 1) { n++; on += f >= FIRE.band; } } assert.ok(on / n > FIRE.good, `seed ${seed} ${on / n}`); }
+});
+test('米：あふれは1回で惜しい、2回で失敗', () => {
+  const g = Array(50).fill('fine'); assert.deepEqual(verdict(4, g, 'nana', { over: 1, hold: 1 }).why, ['core']); assert.equal(verdict(4, g, 'nana', { over: 2, hold: 1 }).rank, 'fail'); assert.deepEqual(verdict(4, g, 'nana', { over: 0, hold: .1 }).why, ['thin']);
+  assert.equal(verdict(3, g, 'azuki').why[0], 'pale'); assert.equal(verdict(6, g, 'azuki').rank, 'best'); assert.equal(verdict(1, g, 'bubur').rank, 'best'); assert.equal(verdict(13, g, 'bubur').why[0], 'soggy');
+});
+test('今日の一杯：同じ日は同じ、1月7日は七草粥', () => {
+  const a = daily(new Date('2027-03-04T01:00:00Z')), b = daily(new Date('2027-03-04T23:00:00Z')); assert.deepEqual(a, b); assert.deepEqual([...a.order].sort(), [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(daily(new Date('2028-01-07T05:00:00Z')).recipe, 'nana');
+  assert.equal(new Set([1, 2, 3].map(d => daily(new Date(`2027-02-0${d}T00:00:00Z`)).recipe)).size, 3);
 });

@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Bubur Tujuh Daun</h1>
   <nav>
     <button id="play" class="main" disabled>Menyiapkan</button>
+    <button id="today" disabled>Mangkuk hari ini</button>
     <button id="how">Cara bermain</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id" selected>Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Pilih bubur</h2>
+    <div id="levels"><button data-level="0">Mudah</button><button data-level="1">Sedang</button><button data-level="2">Sulit</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Bubur Tujuh Daun</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Bubur Kacang Merah Jepang</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Kembali</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Cara bermain</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Cincang</h3><p>Ketuk talenan mengikuti irama. Kalau pas, daun makin halus. Kalau meleset, potongan besar tersisa.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>Atur api</h3><p>Tiga kali di sela mencincang, busa naik. Kayu ke kanan: api besar; ke kiri: api kecil. Tahan tepat sebelum meluap, dan beras mekar seperti bunga.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Masukkan</h3><p>Geser daun cincang ke panci dengan jari.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Sajikan</h3><p>Saat hijau menyebar, tarik mangkuk ke panci. Terlalu cepat, daun masih keras. Terlalu lama, warnanya jadi cokelat.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Kacang Merah Jepang</h3><p>Tekan ulekan sesuai irama dan lepas di ujung garis. Merahnya makin pekat kalau ditunggu sebentar.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Masak buburnya dulu, lalu tiru irama yang terdengar untuk menaruh setiap topping.</p></div></li>
+    </ul>
     <p id="snd">Mainkan dengan suara menyala.</p>
     <button id="guideBack" class="main">Kembali</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Semangkuk lagi</button>
       <button id="share">Bagikan</button>
+      <button id="save">Simpan gambar</button>
+      <button id="home">Ke judul</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"id","url":"https://techgymjp.github.io/nanakusa/id/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Bahasa Indonesia","title":"Bubur Tujuh Daun","genre":"Game Masak Bubur","desc":"Cincang tujuh daun hijau mengikuti irama, lalu sajikan bubur saat paling hijau. Satu mangkuk, 60 detik.","loading":"Menyiapkan","play":"Mulai","how":"Cara bermain","back":"Kembali","cal":"Ketuk 4 kali ikuti irama","pour":"Geser daun ke dalam panci","serve":"Saat paling hijau, bawa mangkuk ke panci","best":"Ahh. Semangkuk paling hijau","mid":"Enak. Sedikit lagi","fail":"Tahun ini pun rasanya seperti rumput","early":"Terlalu cepat: daunnya masih keras","late":"Terlalu lama: hijaunya hilang","fade":"Hijaunya sedikit pudar","coarse":"Masih ada potongan besar","uneven":"Potongan daun tidak rata","again":"Semangkuk lagi","share":"Bagikan","h1":"Cincang","b1":"Ketuk talenan mengikuti irama. Kalau pas, daun makin halus. Kalau meleset, potongan besar tersisa.","h2":"Masukkan","b2":"Geser daun cincang ke panci dengan jari.","h3":"Sajikan","b3":"Saat hijau menyebar, tarik mangkuk ke panci. Terlalu cepat, daun masih keras. Terlalu lama, warnanya jadi cokelat.","snd":"Mainkan dengan suara menyala.","pc":"Di komputer: klik atau tekan Spasi untuk mencincang. Seret atau tekan panah atas untuk memasukkan dan menyajikan."}}</script>
+<script type="application/json" id="data">{"lang":"id","url":"https://techgymjp.github.io/nanakusa/id/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Bahasa Indonesia","title":"Bubur Tujuh Daun","genre":"Game Masak Bubur","desc":"Cincang tujuh daun hijau mengikuti irama, lalu sajikan bubur saat paling hijau. Satu mangkuk, 60 detik.","loading":"Menyiapkan","play":"Mulai","how":"Cara bermain","back":"Kembali","cal":"Ketuk 4 kali ikuti irama","pour":"Geser daun ke dalam panci","serve":"Saat paling hijau, bawa mangkuk ke panci","best":"Ahh. Semangkuk paling hijau","mid":"Enak. Sedikit lagi","fail":"Tahun ini pun rasanya seperti rumput","early":"Terlalu cepat: daunnya masih keras","late":"Terlalu lama: hijaunya hilang","fade":"Hijaunya sedikit pudar","coarse":"Masih ada potongan besar","uneven":"Potongan daun tidak rata","again":"Semangkuk lagi","share":"Bagikan","h1":"Cincang","b1":"Ketuk talenan mengikuti irama. Kalau pas, daun makin halus. Kalau meleset, potongan besar tersisa.","h2":"Masukkan","b2":"Geser daun cincang ke panci dengan jari.","h3":"Sajikan","b3":"Saat hijau menyebar, tarik mangkuk ke panci. Terlalu cepat, daun masih keras. Terlalu lama, warnanya jadi cokelat.","snd":"Mainkan dengan suara menyala.","pc":"Di komputer: klik atau Spasi untuk mencincang (tahan untuk kacang). Panah kiri dan kanan untuk api. Seret atau panah atas untuk memasukkan dan menyajikan.","fire":"Geser kayu bakar. Tahan busa di bibir panci","hf":"Atur api","bf":"Tiga kali di sela mencincang, busa naik. Kayu ke kanan: api besar; ke kiri: api kecil. Tahan tepat sebelum meluap, dan beras mekar seperti bunga.","core":"Meluap: nasinya masih keras di tengah","thin":"Berasnya kurang mekar","pick":"Pilih bubur","n2":"Bubur Kacang Merah Jepang","n3":"Bubur Ayam","lv1":"Mudah","lv2":"Sedang","lv3":"Sulit","today":"Mangkuk hari ini","save":"Simpan gambar","grind":"Tekan sesuai irama, lepas di ujung garis","pourA":"Geser kacang ke dalam panci","serveA":"Saat paling merah, bawa mangkuk ke panci","bestA":"Ahh. Semangkuk paling merah","failA":"Tahun ini pun rasanya kacang","pale":"Terlalu cepat: merahnya pucat","dark":"Terlalu lama: warnanya keruh","lumpy":"Masih ada kacang utuh","b5":"Tekan ulekan sesuai irama dan lepas di ujung garis. Merahnya makin pekat kalau ditunggu sebentar.","top":"Dengarkan, lalu tiru iramanya untuk menaruh topping","serveB":"Sajikan sebelum kerupuk melempem","bestB":"Ahh. Semangkuk yang meriah","failB":"Hari ini pun rasanya bubur polos","off":"Topping jatuh ke luar","soggy":"Kerupuknya melempem","b6":"Masak buburnya dulu, lalu tiru irama yang terdengar untuk menaruh setiap topping.","home":"Ke judul"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Bouillie de riz aux sept herbes</h1>
   <nav>
     <button id="play" class="main" disabled>Préparation</button>
+    <button id="today" disabled>Le bol du jour</button>
     <button id="how">Comment jouer</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr" selected>Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Choisissez une bouillie</h2>
+    <div id="levels"><button data-level="0">Facile</button><button data-level="1">Normal</button><button data-level="2">Difficile</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Bouillie de riz aux sept herbes</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Bouillie aux haricots rouges</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Retour</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Comment jouer</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Hacher</h3><p>Touchez la planche en rythme. Dans le temps, les herbes deviennent fines. À côté, il reste de gros morceaux.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>Le feu</h3><p>Trois fois, entre deux hachages, la mousse monte. Bois à droite : plus fort ; à gauche : plus doux. Gardez-la au bord du débordement et le riz s’ouvre comme une fleur.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Verser</h3><p>Glissez du doigt les herbes hachées dans la marmite.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Servir</h3><p>Quand le vert s’étend, amenez le bol à la marmite. Trop tôt, les herbes sont dures. Trop tard, elles brunissent.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bouillie aux haricots rouges</h3><p>Appuyez le pilon en rythme et relâchez au bout de la barre. Le rouge s’intensifie si vous attendez un peu.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Bouillie de poulet indonésienne. Cuisez d’abord, puis refaites le rythme entendu pour poser chaque garniture.</p></div></li>
+    </ul>
     <p id="snd">Jouez avec le son.</p>
     <button id="guideBack" class="main">Retour</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Encore un bol</button>
       <button id="share">Partager</button>
+      <button id="save">Enregistrer l’image</button>
+      <button id="home">Accueil</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"fr","url":"https://techgymjp.github.io/nanakusa/fr/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Français","title":"Bouillie de riz aux sept herbes","genre":"Jeu de cuisine","desc":"Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.","loading":"Préparation","play":"Commencer","how":"Comment jouer","back":"Retour","cal":"Touchez 4 fois en rythme","pour":"Glissez les herbes dans la marmite","serve":"Au plus vert, amenez le bol à la marmite","best":"Ahh. Un bol au plus vert","mid":"Délicieux. À un rien près","fail":"Cette année encore, ça a un goût d’herbe","early":"Trop tôt : les herbes sont dures","late":"Trop tard : le vert est parti","fade":"Le vert a un peu pâli","coarse":"Il reste de gros morceaux","uneven":"Les herbes sont inégales","again":"Encore un bol","share":"Partager","h1":"Hacher","b1":"Touchez la planche en rythme. Dans le temps, les herbes deviennent fines. À côté, il reste de gros morceaux.","h2":"Verser","b2":"Glissez du doigt les herbes hachées dans la marmite.","h3":"Servir","b3":"Quand le vert s’étend, amenez le bol à la marmite. Trop tôt, les herbes sont dures. Trop tard, elles brunissent.","snd":"Jouez avec le son.","pc":"Sur ordinateur : clic ou barre d’espace pour hacher. Glissez ou flèche vers le haut pour verser et servir."}}</script>
+<script type="application/json" id="data">{"lang":"fr","url":"https://techgymjp.github.io/nanakusa/fr/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Français","title":"Bouillie de riz aux sept herbes","genre":"Jeu de cuisine","desc":"Hachez sept herbes en rythme et servez la bouillie au plus vert. Un bol, 60 secondes.","loading":"Préparation","play":"Commencer","how":"Comment jouer","back":"Retour","cal":"Touchez 4 fois en rythme","pour":"Glissez les herbes dans la marmite","serve":"Au plus vert, amenez le bol à la marmite","best":"Ahh. Un bol au plus vert","mid":"Délicieux. À un rien près","fail":"Cette année encore, ça a un goût d’herbe","early":"Trop tôt : les herbes sont dures","late":"Trop tard : le vert est parti","fade":"Le vert a un peu pâli","coarse":"Il reste de gros morceaux","uneven":"Les herbes sont inégales","again":"Encore un bol","share":"Partager","h1":"Hacher","b1":"Touchez la planche en rythme. Dans le temps, les herbes deviennent fines. À côté, il reste de gros morceaux.","h2":"Verser","b2":"Glissez du doigt les herbes hachées dans la marmite.","h3":"Servir","b3":"Quand le vert s’étend, amenez le bol à la marmite. Trop tôt, les herbes sont dures. Trop tard, elles brunissent.","snd":"Jouez avec le son.","pc":"Sur ordinateur : clic ou Espace pour hacher (maintenez pour les haricots). Flèches gauche et droite pour le feu. Glissez ou flèche vers le haut pour verser et servir.","fire":"Déplacez le bois. Gardez la mousse au bord","hf":"Le feu","bf":"Trois fois, entre deux hachages, la mousse monte. Bois à droite : plus fort ; à gauche : plus doux. Gardez-la au bord du débordement et le riz s’ouvre comme une fleur.","core":"Ça a débordé : le riz est resté dur au cœur","thin":"Le riz ne s’est pas assez ouvert","pick":"Choisissez une bouillie","n2":"Bouillie aux haricots rouges","n3":"Bubur Ayam","lv1":"Facile","lv2":"Normal","lv3":"Difficile","today":"Le bol du jour","save":"Enregistrer l’image","grind":"Appuyez en rythme, relâchez au bout de la barre","pourA":"Glissez les haricots dans la marmite","serveA":"Au plus rouge, amenez le bol à la marmite","bestA":"Ahh. Un bol au plus rouge","failA":"Cette année encore, ça a un goût de haricot","pale":"Trop tôt : le rouge est pâle","dark":"Trop tard : la couleur s’est troublée","lumpy":"Il reste des haricots entiers","b5":"Appuyez le pilon en rythme et relâchez au bout de la barre. Le rouge s’intensifie si vous attendez un peu.","top":"Écoutez, puis refaites le rythme pour garnir","serveB":"Servez avant que les chips ramollissent","bestB":"Ahh. Un bol plein de vie","failB":"Aujourd’hui encore, un goût de simple bouillie","off":"Des garnitures sont tombées à côté","soggy":"Les chips ont ramolli","b6":"Bouillie de poulet indonésienne. Cuisez d’abord, puis refaites le rythme entendu pour poser chaque garniture.","home":"Accueil"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

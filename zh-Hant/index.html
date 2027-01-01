@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>七種青草粥</h1>
   <nav>
     <button id="play" class="main" disabled>準備中</button>
+    <button id="today" disabled>今日一碗</button>
     <button id="how">玩法</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant" selected>繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>選一碗粥</h2>
+    <div id="levels"><button data-level="0">簡單</button><button data-level="1">普通</button><button data-level="2">困難</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>七種青草粥</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>日式紅豆粥</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>印尼雞粥 Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">返回</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>玩法</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>切</h3><p>跟著節拍敲砧板。越準切得越細，沒對上就會留下大塊。</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>火候</h3><p>切菜之間，泡沫會升起3次。柴火往右變強，往左變弱。停在快要溢出的瞬間，米粒就會像花一樣綻開。</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>放</h3><p>用手指把切好的青草滑進鍋裡。</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>盛</h3><p>綠色散開後，把碗拉到鍋邊。太早青草還硬，太晚會變成褐色。</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>日式紅豆粥</h3><p>跟著節拍按下研磨棒，到長條結尾放開。稍微等一下，紅色會更深。</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>印尼雞粥 Bubur Ayam</h3><p>印尼的雞肉粥。先煮好，再照聽到的節拍放上每樣配料。</p></div></li>
+    </ul>
     <p id="snd">請開啟聲音遊玩。</p>
     <button id="guideBack" class="main">返回</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">再來一碗</button>
       <button id="share">分享</button>
+      <button id="save">儲存圖片</button>
+      <button id="home">回標題</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"zh-Hant","url":"https://techgymjp.github.io/nanakusa/zh-Hant/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"繁體中文","title":"七種青草粥","genre":"料理遊戲","desc":"跟著節拍切碎七種青草，在最翠綠的瞬間盛碗。一碗60秒的料理遊戲。","loading":"準備中","play":"開始","how":"玩法","back":"返回","cal":"跟著聲音敲4下","pour":"把青草滑進鍋裡","serve":"最翠綠時，把碗拉到鍋邊","best":"呼。最翠綠的一碗","mid":"好吃，只差一點","fail":"今年也是草的味道","early":"太早了，青草還硬","late":"等太久，綠色褪掉了","fade":"綠色有點褪了","coarse":"留下了大塊的草","uneven":"青草切得不均勻","again":"再來一碗","share":"分享","h1":"切","b1":"跟著節拍敲砧板。越準切得越細，沒對上就會留下大塊。","h2":"放","b2":"用手指把切好的青草滑進鍋裡。","h3":"盛","b3":"綠色散開後，把碗拉到鍋邊。太早青草還硬，太晚會變成褐色。","snd":"請開啟聲音遊玩。","pc":"電腦：點擊或按空白鍵切菜。拖曳或按向上鍵來放草和盛碗。"}}</script>
+<script type="application/json" id="data">{"lang":"zh-Hant","url":"https://techgymjp.github.io/nanakusa/zh-Hant/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"繁體中文","title":"七種青草粥","genre":"料理遊戲","desc":"跟著節拍切碎七種青草，在最翠綠的瞬間盛碗。一碗60秒的料理遊戲。","loading":"準備中","play":"開始","how":"玩法","back":"返回","cal":"跟著聲音敲4下","pour":"把青草滑進鍋裡","serve":"最翠綠時，把碗拉到鍋邊","best":"呼。最翠綠的一碗","mid":"好吃，只差一點","fail":"今年也是草的味道","early":"太早了，青草還硬","late":"等太久，綠色褪掉了","fade":"綠色有點褪了","coarse":"留下了大塊的草","uneven":"青草切得不均勻","again":"再來一碗","share":"分享","h1":"切","b1":"跟著節拍敲砧板。越準切得越細，沒對上就會留下大塊。","h2":"放","b2":"用手指把切好的青草滑進鍋裡。","h3":"盛","b3":"綠色散開後，把碗拉到鍋邊。太早青草還硬，太晚會變成褐色。","snd":"請開啟聲音遊玩。","pc":"電腦：點擊或按空白鍵切菜（紅豆要按住）。左右鍵控制火候。拖曳或按向上鍵來放料和盛碗。","fire":"左右移動柴火，讓泡沫停在鍋邊","hf":"火候","bf":"切菜之間，泡沫會升起3次。柴火往右變強，往左變弱。停在快要溢出的瞬間，米粒就會像花一樣綻開。","core":"溢出來了，米心還硬","thin":"米粒開得不夠","pick":"選一碗粥","n2":"日式紅豆粥","n3":"印尼雞粥 Bubur Ayam","lv1":"簡單","lv2":"普通","lv3":"困難","today":"今日一碗","save":"儲存圖片","grind":"跟著節拍按住，到長條結尾放開","pourA":"把紅豆滑進鍋裡","serveA":"最紅潤時，把碗拉到鍋邊","bestA":"呼。最紅潤的一碗","failA":"今年也是豆子的味道","pale":"太早了，紅色還淡","dark":"等太久，顏色變濁了","lumpy":"還有整顆的豆子","b5":"跟著節拍按下研磨棒，到長條結尾放開。稍微等一下，紅色會更深。","top":"先聽，再照同樣節拍放配料","serveB":"蝦餅變軟前端上桌","bestB":"呼。熱鬧的一碗","failB":"今天也只有白粥的味道","off":"配料掉到外面了","soggy":"蝦餅變軟了","b6":"印尼的雞肉粥。先煮好，再照聽到的節拍放上每樣配料。","home":"回標題"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Gachas de arroz con siete hierbas</h1>
   <nav>
     <button id="play" class="main" disabled>Preparando</button>
+    <button id="today" disabled>El cuenco de hoy</button>
     <button id="how">Cómo se juega</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es" selected>Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Elige unas gachas</h2>
+    <div id="levels"><button data-level="0">Fácil</button><button data-level="1">Normal</button><button data-level="2">Difícil</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Gachas de arroz con siete hierbas</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Gachas de judía roja</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Volver</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Cómo se juega</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Picar</h3><p>Toca la tabla al ritmo. Si aciertas, las hierbas quedan finas. Si fallas, quedan trozos grandes.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>El fuego</h3><p>Tres veces, entre cortes, sube la espuma. Leña a la derecha: más fuego; a la izquierda: menos. Si la mantienes a punto de desbordar, el arroz se abre como una flor.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Echar</h3><p>Desliza con el dedo las hierbas picadas hasta la olla.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Servir</h3><p>Cuando se extienda el verde, lleva el cuenco a la olla. Muy pronto, las hierbas están duras. Muy tarde, se ponen marrones.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Gachas de judía roja</h3><p>Pulsa con el mazo al ritmo y suelta al final de la barra. El rojo se intensifica si esperas un poco.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Gachas indonesias de pollo. Primero cuece; luego repite el ritmo que oyes para poner cada ingrediente.</p></div></li>
+    </ul>
     <p id="snd">Juega con el sonido activado.</p>
     <button id="guideBack" class="main">Volver</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Otro cuenco</button>
       <button id="share">Compartir</button>
+      <button id="save">Guardar imagen</button>
+      <button id="home">Inicio</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"es","url":"https://techgymjp.github.io/nanakusa/es/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Español","title":"Gachas de arroz con siete hierbas","genre":"Juego de cocina","desc":"Pica siete hierbas al ritmo y sirve las gachas en su punto más verde. Un cuenco, 60 segundos.","loading":"Preparando","play":"Empezar","how":"Cómo se juega","back":"Volver","cal":"Toca 4 veces al ritmo","pour":"Desliza las hierbas a la olla","serve":"Cuando esté más verde, lleva el cuenco a la olla","best":"Ahh. Un cuenco en su punto más verde","mid":"Rico. Por muy poco","fail":"Este año también sabe a hierba","early":"Demasiado pronto: las hierbas están duras","late":"Demasiado tarde: se fue el verde","fade":"El verde se apagó un poco","coarse":"Quedaron trozos grandes","uneven":"Las hierbas quedaron desiguales","again":"Otro cuenco","share":"Compartir","h1":"Picar","b1":"Toca la tabla al ritmo. Si aciertas, las hierbas quedan finas. Si fallas, quedan trozos grandes.","h2":"Echar","b2":"Desliza con el dedo las hierbas picadas hasta la olla.","h3":"Servir","b3":"Cuando se extienda el verde, lleva el cuenco a la olla. Muy pronto, las hierbas están duras. Muy tarde, se ponen marrones.","snd":"Juega con el sonido activado.","pc":"En ordenador: haz clic o pulsa Espacio para picar. Arrastra o pulsa la flecha arriba para echar y servir."}}</script>
+<script type="application/json" id="data">{"lang":"es","url":"https://techgymjp.github.io/nanakusa/es/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Español","title":"Gachas de arroz con siete hierbas","genre":"Juego de cocina","desc":"Pica siete hierbas al ritmo y sirve las gachas en su punto más verde. Un cuenco, 60 segundos.","loading":"Preparando","play":"Empezar","how":"Cómo se juega","back":"Volver","cal":"Toca 4 veces al ritmo","pour":"Desliza las hierbas a la olla","serve":"Cuando esté más verde, lleva el cuenco a la olla","best":"Ahh. Un cuenco en su punto más verde","mid":"Rico. Por muy poco","fail":"Este año también sabe a hierba","early":"Demasiado pronto: las hierbas están duras","late":"Demasiado tarde: se fue el verde","fade":"El verde se apagó un poco","coarse":"Quedaron trozos grandes","uneven":"Las hierbas quedaron desiguales","again":"Otro cuenco","share":"Compartir","h1":"Picar","b1":"Toca la tabla al ritmo. Si aciertas, las hierbas quedan finas. Si fallas, quedan trozos grandes.","h2":"Echar","b2":"Desliza con el dedo las hierbas picadas hasta la olla.","h3":"Servir","b3":"Cuando se extienda el verde, lleva el cuenco a la olla. Muy pronto, las hierbas están duras. Muy tarde, se ponen marrones.","snd":"Juega con el sonido activado.","pc":"En ordenador: clic o Espacio para picar (mantén pulsado con las judías). Flechas izquierda y derecha para el fuego. Arrastra o flecha arriba para echar y servir.","fire":"Mueve la leña. Mantén la espuma en el borde","hf":"El fuego","bf":"Tres veces, entre cortes, sube la espuma. Leña a la derecha: más fuego; a la izquierda: menos. Si la mantienes a punto de desbordar, el arroz se abre como una flor.","core":"Se desbordó: el arroz quedó duro por dentro","thin":"Al arroz le faltó abrirse","pick":"Elige unas gachas","n2":"Gachas de judía roja","n3":"Bubur Ayam","lv1":"Fácil","lv2":"Normal","lv3":"Difícil","today":"El cuenco de hoy","save":"Guardar imagen","grind":"Pulsa al ritmo y suelta al final de la barra","pourA":"Desliza las judías a la olla","serveA":"Cuando esté más rojo, lleva el cuenco a la olla","bestA":"Ahh. Un cuenco en su punto más rojo","failA":"Este año también sabe a judías","pale":"Demasiado pronto: el rojo es pálido","dark":"Demasiado tarde: el color se enturbió","lumpy":"Quedaron judías enteras","b5":"Pulsa con el mazo al ritmo y suelta al final de la barra. El rojo se intensifica si esperas un poco.","top":"Escucha y repite el ritmo para poner los ingredientes","serveB":"Sírvelo antes de que se ablanden las galletas","bestB":"Ahh. Un cuenco lleno de vida","failB":"Hoy también sabe a gachas solas","off":"Se cayeron ingredientes","soggy":"Las galletas se ablandaron","b6":"Gachas indonesias de pollo. Primero cuece; luego repite el ritmo que oyes para poner cada ingrediente.","home":"Inicio"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

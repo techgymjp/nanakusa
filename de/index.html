@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Reisbrei mit sieben Kräutern</h1>
   <nav>
     <button id="play" class="main" disabled>Wird vorbereitet</button>
+    <button id="today" disabled>Schale des Tages</button>
     <button id="how">Spielanleitung</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de" selected>Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Wähle einen Brei</h2>
+    <div id="levels"><button data-level="0">Leicht</button><button data-level="1">Normal</button><button data-level="2">Schwer</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Reisbrei mit sieben Kräutern</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Reisbrei mit roten Bohnen</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Zurück</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Spielanleitung</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Hacken</h3><p>Tippe im Takt auf das Brett. Im Takt werden die Kräuter fein. Daneben bleiben große Stücke.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>Das Feuer</h3><p>Dreimal zwischen dem Hacken steigt der Schaum. Holz nach rechts: mehr Hitze, nach links: weniger. Halte ihn kurz vor dem Überkochen, dann öffnet sich der Reis wie eine Blüte.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Hineingeben</h3><p>Schieb die gehackten Kräuter mit dem Finger in den Topf.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Servieren</h3><p>Wenn sich das Grün ausbreitet, zieh die Schale zum Topf. Zu früh sind die Kräuter hart. Zu spät werden sie braun.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Reisbrei mit roten Bohnen</h3><p>Drücke den Stößel im Takt und lass am Balkenende los. Das Rot wird tiefer, wenn du kurz wartest.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Indonesischer Reisbrei mit Huhn. Erst kochen, dann den gehörten Takt nachmachen und die Zutaten auflegen.</p></div></li>
+    </ul>
     <p id="snd">Spiele mit Ton.</p>
     <button id="guideBack" class="main">Zurück</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Noch eine Schale</button>
       <button id="share">Teilen</button>
+      <button id="save">Bild speichern</button>
+      <button id="home">Zum Titel</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"de","url":"https://techgymjp.github.io/nanakusa/de/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Deutsch","title":"Reisbrei mit sieben Kräutern","genre":"Kochspiel","desc":"Hacke sieben Kräuter im Takt und serviere den Reisbrei, wenn er am grünsten ist. Eine Schale, 60 Sekunden.","loading":"Wird vorbereitet","play":"Start","how":"Spielanleitung","back":"Zurück","cal":"Tippe 4-mal im Takt","pour":"Schieb die Kräuter in den Topf","serve":"Wenn es am grünsten ist: Schale zum Topf","best":"Ahh. Eine Schale im schönsten Grün","mid":"Lecker. Ganz knapp","fail":"Schmeckt auch dieses Jahr nach Gras","early":"Zu früh: Die Kräuter sind noch hart","late":"Zu spät: Das Grün ist weg","fade":"Das Grün ist etwas verblasst","coarse":"Große Stücke sind übrig","uneven":"Die Kräuter sind ungleich gehackt","again":"Noch eine Schale","share":"Teilen","h1":"Hacken","b1":"Tippe im Takt auf das Brett. Im Takt werden die Kräuter fein. Daneben bleiben große Stücke.","h2":"Hineingeben","b2":"Schieb die gehackten Kräuter mit dem Finger in den Topf.","h3":"Servieren","b3":"Wenn sich das Grün ausbreitet, zieh die Schale zum Topf. Zu früh sind die Kräuter hart. Zu spät werden sie braun.","snd":"Spiele mit Ton.","pc":"Am Computer: Klick oder Leertaste zum Hacken. Ziehen oder Pfeil nach oben zum Hineingeben und Servieren."}}</script>
+<script type="application/json" id="data">{"lang":"de","url":"https://techgymjp.github.io/nanakusa/de/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Deutsch","title":"Reisbrei mit sieben Kräutern","genre":"Kochspiel","desc":"Hacke sieben Kräuter im Takt und serviere den Reisbrei, wenn er am grünsten ist. Eine Schale, 60 Sekunden.","loading":"Wird vorbereitet","play":"Start","how":"Spielanleitung","back":"Zurück","cal":"Tippe 4-mal im Takt","pour":"Schieb die Kräuter in den Topf","serve":"Wenn es am grünsten ist: Schale zum Topf","best":"Ahh. Eine Schale im schönsten Grün","mid":"Lecker. Ganz knapp","fail":"Schmeckt auch dieses Jahr nach Gras","early":"Zu früh: Die Kräuter sind noch hart","late":"Zu spät: Das Grün ist weg","fade":"Das Grün ist etwas verblasst","coarse":"Große Stücke sind übrig","uneven":"Die Kräuter sind ungleich gehackt","again":"Noch eine Schale","share":"Teilen","h1":"Hacken","b1":"Tippe im Takt auf das Brett. Im Takt werden die Kräuter fein. Daneben bleiben große Stücke.","h2":"Hineingeben","b2":"Schieb die gehackten Kräuter mit dem Finger in den Topf.","h3":"Servieren","b3":"Wenn sich das Grün ausbreitet, zieh die Schale zum Topf. Zu früh sind die Kräuter hart. Zu spät werden sie braun.","snd":"Spiele mit Ton.","pc":"Am Computer: Klick oder Leertaste zum Hacken (bei Bohnen halten). Pfeile links und rechts für das Feuer. Ziehen oder Pfeil nach oben zum Hineingeben und Servieren.","fire":"Bewege das Holz. Halte den Schaum am Rand","hf":"Das Feuer","bf":"Dreimal zwischen dem Hacken steigt der Schaum. Holz nach rechts: mehr Hitze, nach links: weniger. Halte ihn kurz vor dem Überkochen, dann öffnet sich der Reis wie eine Blüte.","core":"Übergekocht: Der Reis hat einen harten Kern","thin":"Der Reis ist nicht genug aufgegangen","pick":"Wähle einen Brei","n2":"Reisbrei mit roten Bohnen","n3":"Bubur Ayam","lv1":"Leicht","lv2":"Normal","lv3":"Schwer","today":"Schale des Tages","save":"Bild speichern","grind":"Im Takt drücken, am Balkenende loslassen","pourA":"Schieb die Bohnen in den Topf","serveA":"Wenn es am rötesten ist: Schale zum Topf","bestA":"Ahh. Eine Schale im schönsten Rot","failA":"Schmeckt auch dieses Jahr nach Bohnen","pale":"Zu früh: Das Rot ist blass","dark":"Zu spät: Die Farbe ist trüb","lumpy":"Ganze Bohnen sind übrig","b5":"Drücke den Stößel im Takt und lass am Balkenende los. Das Rot wird tiefer, wenn du kurz wartest.","top":"Hör zu und gib die Zutaten im selben Takt dazu","serveB":"Servieren, bevor die Cracker weich werden","bestB":"Ahh. Eine Schale voller Leben","failB":"Schmeckt auch heute nur nach Brei","off":"Zutaten sind danebengefallen","soggy":"Die Cracker sind weich geworden","b6":"Indonesischer Reisbrei mit Huhn. Erst kochen, dann den gehörten Takt nachmachen und die Zutaten auflegen.","home":"Zum Titel"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

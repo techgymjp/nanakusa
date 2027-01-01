@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>সাত শাকের জাউ ভাত</h1>
   <nav>
     <button id="play" class="main" disabled>প্রস্তুত হচ্ছে</button>
+    <button id="today" disabled>আজকের বাটি</button>
     <button id="how">কীভাবে খেলবেন</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn" selected>বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>জাউ বেছে নিন</h2>
+    <div id="levels"><button data-level="0">সহজ</button><button data-level="1">সাধারণ</button><button data-level="2">কঠিন</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>সাত শাকের জাউ ভাত</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>লাল শিমের জাউ ভাত</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>বুবুর আয়াম</span></button>
+    </div>
+    <button id="pickBack">ফিরে যান</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>কীভাবে খেলবেন</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>কুচি করা</h3><p>তালে তালে বোর্ডে টোকা দিন। তাল মিললে শাক মিহি হয়। না মিললে বড় টুকরো থেকে যায়।</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>আঁচ</h3><p>কুচি করার ফাঁকে তিনবার ফেনা ওঠে। কাঠ ডানে নিলে আঁচ বাড়ে, বাঁয়ে নিলে কমে। উথলে ওঠার ঠিক আগে ধরে রাখলে চাল ফুলের মতো ফোটে।</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>ঢালা</h3><p>কুচি করা শাক আঙুল দিয়ে হাঁড়িতে ঠেলে দিন।</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>পরিবেশন</h3><p>সবুজ ছড়িয়ে পড়লে বাটি হাঁড়ির কাছে টানুন। আগে করলে শাক শক্ত থাকে। দেরি করলে বাদামি হয়ে যায়।</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>লাল শিমের জাউ ভাত</h3><p>তালে নোড়া চাপুন, দাগের শেষে ছাড়ুন। একটু অপেক্ষা করলে লাল রং গাঢ় হয়।</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>বুবুর আয়াম</h3><p>ইন্দোনেশিয়ার মুরগির জাউ। আগে রান্না করুন, তারপর শোনা তাল হুবহু মিলিয়ে টপিং দিন।</p></div></li>
+    </ul>
     <p id="snd">শব্দ চালু রেখে খেলুন।</p>
     <button id="guideBack" class="main">ফিরে যান</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="ফিরে যান"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">আরেক বাটি</button>
       <button id="share">শেয়ার</button>
+      <button id="save">ছবি সেভ করুন</button>
+      <button id="home">শুরুতে</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"bn","url":"https://techgymjp.github.io/nanakusa/bn/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"বাংলা","title":"সাত শাকের জাউ ভাত","genre":"রান্নার গেম","desc":"তালে তালে সাত রকম শাক কুচি করুন, সবচেয়ে সবুজ মুহূর্তে পরিবেশন করুন। এক বাটি, ৬০ সেকেন্ড।","loading":"প্রস্তুত হচ্ছে","play":"শুরু","how":"কীভাবে খেলবেন","back":"ফিরে যান","cal":"তালে তালে ৪ বার টোকা দিন","pour":"শাক হাঁড়িতে ঠেলে দিন","serve":"সবচেয়ে সবুজ হলে বাটি হাঁড়ির কাছে আনুন","best":"আহ! সবচেয়ে সবুজ এক বাটি","mid":"সুস্বাদু। আর একটু হলেই হতো","fail":"এ বছরও ঘাসের স্বাদ","early":"বেশি আগে: শাক শক্ত রয়ে গেছে","late":"বেশি দেরি: সবুজ রং চলে গেছে","fade":"সবুজ একটু ফিকে হয়েছে","coarse":"বড় টুকরো রয়ে গেছে","uneven":"শাক সমান কাটা হয়নি","again":"আরেক বাটি","share":"শেয়ার","h1":"কুচি করা","b1":"তালে তালে বোর্ডে টোকা দিন। তাল মিললে শাক মিহি হয়। না মিললে বড় টুকরো থেকে যায়।","h2":"ঢালা","b2":"কুচি করা শাক আঙুল দিয়ে হাঁড়িতে ঠেলে দিন।","h3":"পরিবেশন","b3":"সবুজ ছড়িয়ে পড়লে বাটি হাঁড়ির কাছে টানুন। আগে করলে শাক শক্ত থাকে। দেরি করলে বাদামি হয়ে যায়।","snd":"শব্দ চালু রেখে খেলুন।","pc":"কম্পিউটারে: কুচি করতে ক্লিক করুন বা Space চাপুন। ঢালতে ও পরিবেশন করতে টানুন বা উপরের তীর চাপুন।"}}</script>
+<script type="application/json" id="data">{"lang":"bn","url":"https://techgymjp.github.io/nanakusa/bn/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"বাংলা","title":"সাত শাকের জাউ ভাত","genre":"রান্নার গেম","desc":"তালে তালে সাত রকম শাক কুচি করুন, সবচেয়ে সবুজ মুহূর্তে পরিবেশন করুন। এক বাটি, ৬০ সেকেন্ড।","loading":"প্রস্তুত হচ্ছে","play":"শুরু","how":"কীভাবে খেলবেন","back":"ফিরে যান","cal":"তালে তালে ৪ বার টোকা দিন","pour":"শাক হাঁড়িতে ঠেলে দিন","serve":"সবচেয়ে সবুজ হলে বাটি হাঁড়ির কাছে আনুন","best":"আহ! সবচেয়ে সবুজ এক বাটি","mid":"সুস্বাদু। আর একটু হলেই হতো","fail":"এ বছরও ঘাসের স্বাদ","early":"বেশি আগে: শাক শক্ত রয়ে গেছে","late":"বেশি দেরি: সবুজ রং চলে গেছে","fade":"সবুজ একটু ফিকে হয়েছে","coarse":"বড় টুকরো রয়ে গেছে","uneven":"শাক সমান কাটা হয়নি","again":"আরেক বাটি","share":"শেয়ার","h1":"কুচি করা","b1":"তালে তালে বোর্ডে টোকা দিন। তাল মিললে শাক মিহি হয়। না মিললে বড় টুকরো থেকে যায়।","h2":"ঢালা","b2":"কুচি করা শাক আঙুল দিয়ে হাঁড়িতে ঠেলে দিন।","h3":"পরিবেশন","b3":"সবুজ ছড়িয়ে পড়লে বাটি হাঁড়ির কাছে টানুন। আগে করলে শাক শক্ত থাকে। দেরি করলে বাদামি হয়ে যায়।","snd":"শব্দ চালু রেখে খেলুন।","pc":"কম্পিউটারে: কুচি করতে ক্লিক বা Space (শিমের জন্য চেপে রাখুন)। আঁচের জন্য বাঁ-ডান তীর। ঢালতে ও পরিবেশন করতে টানুন বা উপরের তীর চাপুন।","fire":"কাঠ ডানে-বাঁয়ে সরান। ফেনা কিনারায় ধরে রাখুন","hf":"আঁচ","bf":"কুচি করার ফাঁকে তিনবার ফেনা ওঠে। কাঠ ডানে নিলে আঁচ বাড়ে, বাঁয়ে নিলে কমে। উথলে ওঠার ঠিক আগে ধরে রাখলে চাল ফুলের মতো ফোটে।","core":"উথলে গেছে: চালের ভেতর শক্ত","thin":"চাল পুরো ফোটেনি","pick":"জাউ বেছে নিন","n2":"লাল শিমের জাউ ভাত","n3":"বুবুর আয়াম","lv1":"সহজ","lv2":"সাধারণ","lv3":"কঠিন","today":"আজকের বাটি","save":"ছবি সেভ করুন","grind":"তালে চাপুন, দাগের শেষে ছাড়ুন","pourA":"শিম হাঁড়িতে ঠেলে দিন","serveA":"সবচেয়ে লাল হলে বাটি হাঁড়ির কাছে আনুন","bestA":"আহ! সবচেয়ে লাল এক বাটি","failA":"এ বছরও শিমের স্বাদ","pale":"বেশি আগে: লাল রং ফিকে","dark":"বেশি দেরি: রং ঘোলা হয়ে গেছে","lumpy":"আস্ত শিম রয়ে গেছে","b5":"তালে নোড়া চাপুন, দাগের শেষে ছাড়ুন। একটু অপেক্ষা করলে লাল রং গাঢ় হয়।","top":"শুনুন, তারপর একই তালে টপিং দিন","serveB":"পাঁপড় নরম হওয়ার আগে পরিবেশন করুন","bestB":"আহ! জমজমাট এক বাটি","failB":"আজও শুধু জাউয়ের স্বাদ","off":"টপিং বাইরে পড়ে গেছে","soggy":"পাঁপড় নরম হয়ে গেছে","b6":"ইন্দোনেশিয়ার মুরগির জাউ। আগে রান্না করুন, তারপর শোনা তাল হুবহু মিলিয়ে টপিং দিন।","home":"শুরুতে"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

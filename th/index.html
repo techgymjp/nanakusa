@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>โจ๊กผักเจ็ดอย่าง</h1>
   <nav>
     <button id="play" class="main" disabled>กำลังเตรียม</button>
+    <button id="today" disabled>ชามวันนี้</button>
     <button id="how">วิธีเล่น</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th" selected>ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>เลือกโจ๊ก</h2>
+    <div id="levels"><button data-level="0">ง่าย</button><button data-level="1">ปกติ</button><button data-level="2">ยาก</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>โจ๊กผักเจ็ดอย่าง</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>โจ๊กถั่วแดงญี่ปุ่น</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>บูบูร์อายัม</span></button>
+    </div>
+    <button id="pickBack">กลับ</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>วิธีเล่น</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>สับ</h3><p>แตะเขียงให้ตรงจังหวะ ยิ่งตรงผักยิ่งละเอียด ถ้าพลาดจะเหลือชิ้นใหญ่</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>คุมไฟ</h3><p>ระหว่างสับ ฟองจะขึ้น 3 ครั้ง เลื่อนฟืนไปขวาไฟแรง ไปซ้ายไฟอ่อน ประคองไว้ก่อนล้น ข้าวจะบานเหมือนดอกไม้</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>ใส่</h3><p>ใช้นิ้วปาดผักที่สับแล้วลงหม้อ</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>ตัก</h3><p>เมื่อสีเขียวกระจาย ให้ลากชามไปที่หม้อ เร็วไปผักยังแข็ง ช้าไปผักจะเป็นสีน้ำตาล</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>โจ๊กถั่วแดงญี่ปุ่น</h3><p>กดสากตามจังหวะ แล้วปล่อยที่ปลายแถบ รออีกนิดสีแดงจะเข้มขึ้น</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>บูบูร์อายัม</h3><p>โจ๊กไก่อินโดนีเซีย ต้มก่อน แล้วใส่เครื่องตามจังหวะที่ได้ยิน</p></div></li>
+    </ul>
     <p id="snd">เปิดเสียงขณะเล่น</p>
     <button id="guideBack" class="main">กลับ</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="กลับ"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">อีกชาม</button>
       <button id="share">แชร์</button>
+      <button id="save">บันทึกรูป</button>
+      <button id="home">หน้าแรก</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"th","url":"https://techgymjp.github.io/nanakusa/th/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"ไทย","title":"โจ๊กผักเจ็ดอย่าง","genre":"เกมทำอาหาร","desc":"สับผักเจ็ดอย่างตามจังหวะ แล้วตักโจ๊กตอนที่เขียวที่สุด หนึ่งชาม 60 วินาที","loading":"กำลังเตรียม","play":"เริ่ม","how":"วิธีเล่น","back":"กลับ","cal":"แตะ 4 ครั้งตามจังหวะ","pour":"ปาดผักลงหม้อ","serve":"ตอนเขียวที่สุด เลื่อนชามไปที่หม้อ","best":"อ้า… ชามที่เขียวที่สุด","mid":"อร่อย อีกนิดเดียว","fail":"ปีนี้ก็ยังเป็นรสหญ้า","early":"เร็วไป ผักยังแข็ง","late":"ช้าไป สีเขียวหายแล้ว","fade":"สีเขียวซีดไปนิด","coarse":"ยังมีชิ้นใหญ่เหลืออยู่","uneven":"ผักสับไม่เท่ากัน","again":"อีกชาม","share":"แชร์","h1":"สับ","b1":"แตะเขียงให้ตรงจังหวะ ยิ่งตรงผักยิ่งละเอียด ถ้าพลาดจะเหลือชิ้นใหญ่","h2":"ใส่","b2":"ใช้นิ้วปาดผักที่สับแล้วลงหม้อ","h3":"ตัก","b3":"เมื่อสีเขียวกระจาย ให้ลากชามไปที่หม้อ เร็วไปผักยังแข็ง ช้าไปผักจะเป็นสีน้ำตาล","snd":"เปิดเสียงขณะเล่น","pc":"บนคอมพิวเตอร์: คลิกหรือกด Space เพื่อสับ ลากหรือกดลูกศรขึ้นเพื่อใส่และตัก"}}</script>
+<script type="application/json" id="data">{"lang":"th","url":"https://techgymjp.github.io/nanakusa/th/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"ไทย","title":"โจ๊กผักเจ็ดอย่าง","genre":"เกมทำอาหาร","desc":"สับผักเจ็ดอย่างตามจังหวะ แล้วตักโจ๊กตอนที่เขียวที่สุด หนึ่งชาม 60 วินาที","loading":"กำลังเตรียม","play":"เริ่ม","how":"วิธีเล่น","back":"กลับ","cal":"แตะ 4 ครั้งตามจังหวะ","pour":"ปาดผักลงหม้อ","serve":"ตอนเขียวที่สุด เลื่อนชามไปที่หม้อ","best":"อ้า… ชามที่เขียวที่สุด","mid":"อร่อย อีกนิดเดียว","fail":"ปีนี้ก็ยังเป็นรสหญ้า","early":"เร็วไป ผักยังแข็ง","late":"ช้าไป สีเขียวหายแล้ว","fade":"สีเขียวซีดไปนิด","coarse":"ยังมีชิ้นใหญ่เหลืออยู่","uneven":"ผักสับไม่เท่ากัน","again":"อีกชาม","share":"แชร์","h1":"สับ","b1":"แตะเขียงให้ตรงจังหวะ ยิ่งตรงผักยิ่งละเอียด ถ้าพลาดจะเหลือชิ้นใหญ่","h2":"ใส่","b2":"ใช้นิ้วปาดผักที่สับแล้วลงหม้อ","h3":"ตัก","b3":"เมื่อสีเขียวกระจาย ให้ลากชามไปที่หม้อ เร็วไปผักยังแข็ง ช้าไปผักจะเป็นสีน้ำตาล","snd":"เปิดเสียงขณะเล่น","pc":"บนคอมพิวเตอร์: คลิกหรือกด Space เพื่อสับ (ถั่วให้กดค้าง) ลูกศรซ้ายขวาคุมไฟ ลากหรือกดลูกศรขึ้นเพื่อใส่และตัก","fire":"เลื่อนฟืนซ้ายขวา ให้ฟองหยุดที่ขอบหม้อ","hf":"คุมไฟ","bf":"ระหว่างสับ ฟองจะขึ้น 3 ครั้ง เลื่อนฟืนไปขวาไฟแรง ไปซ้ายไฟอ่อน ประคองไว้ก่อนล้น ข้าวจะบานเหมือนดอกไม้","core":"ล้นแล้ว ข้าวยังเป็นไต","thin":"ข้าวยังบานไม่พอ","pick":"เลือกโจ๊ก","n2":"โจ๊กถั่วแดงญี่ปุ่น","n3":"บูบูร์อายัม","lv1":"ง่าย","lv2":"ปกติ","lv3":"ยาก","today":"ชามวันนี้","save":"บันทึกรูป","grind":"กดตามจังหวะ ปล่อยที่ปลายแถบ","pourA":"ปาดถั่วลงหม้อ","serveA":"ตอนแดงที่สุด เลื่อนชามไปที่หม้อ","bestA":"อ้า… ชามที่แดงที่สุด","failA":"ปีนี้ก็ยังเป็นรสถั่ว","pale":"เร็วไป สีแดงยังอ่อน","dark":"ช้าไป สีขุ่นแล้ว","lumpy":"ยังมีถั่วเป็นเม็ด","b5":"กดสากตามจังหวะ แล้วปล่อยที่ปลายแถบ รออีกนิดสีแดงจะเข้มขึ้น","top":"ฟังแล้วใส่เครื่องตามจังหวะเดียวกัน","serveB":"เสิร์ฟก่อนข้าวเกรียบนิ่ม","bestB":"อ้า… ชามที่ครึกครื้น","failB":"วันนี้ก็ยังเป็นรสโจ๊กเปล่า","off":"เครื่องหล่นออกนอกชาม","soggy":"ข้าวเกรียบนิ่มแล้ว","b6":"โจ๊กไก่อินโดนีเซีย ต้มก่อน แล้วใส่เครื่องตามจังหวะที่ได้ยิน","home":"หน้าแรก"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Porridge di riso alle sette erbe</h1>
   <nav>
     <button id="play" class="main" disabled>Preparazione</button>
+    <button id="today" disabled>La ciotola di oggi</button>
     <button id="how">Come si gioca</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it" selected>Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw">Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Scegli un porridge</h2>
+    <div id="levels"><button data-level="0">Facile</button><button data-level="1">Normale</button><button data-level="2">Difficile</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Porridge di riso alle sette erbe</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Porridge di fagioli rossi</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Indietro</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Come si gioca</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Tritare</h3><p>Tocca il tagliere a ritmo. A tempo, le erbe diventano fini. Fuori tempo, restano pezzi grossi.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>Il fuoco</h3><p>Tre volte, tra un taglio e l’altro, la schiuma sale. Legna a destra: più fuoco; a sinistra: meno. Tienila a un passo dal traboccare e il riso si apre come un fiore.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Versare</h3><p>Con il dito, fai scivolare le erbe tritate nella pentola.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Servire</h3><p>Quando il verde si diffonde, porta la ciotola alla pentola. Troppo presto le erbe sono dure. Troppo tardi diventano marroni.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Porridge di fagioli rossi</h3><p>Premi il pestello a ritmo e lascia alla fine della barra. Il rosso diventa più intenso se aspetti un po’.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Porridge di pollo indonesiano. Prima cuoci, poi ripeti il ritmo che senti per aggiungere ogni condimento.</p></div></li>
+    </ul>
     <p id="snd">Gioca con l’audio attivo.</p>
     <button id="guideBack" class="main">Indietro</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Un’altra ciotola</button>
       <button id="share">Condividi</button>
+      <button id="save">Salva immagine</button>
+      <button id="home">Titolo</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"it","url":"https://techgymjp.github.io/nanakusa/it/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Italiano","title":"Porridge di riso alle sette erbe","genre":"Gioco di cucina","desc":"Trita sette erbe a ritmo e servi il porridge quando è più verde. Una ciotola, 60 secondi.","loading":"Preparazione","play":"Inizia","how":"Come si gioca","back":"Indietro","cal":"Tocca 4 volte a ritmo","pour":"Fai scivolare le erbe nella pentola","serve":"Quando è più verde, porta la ciotola alla pentola","best":"Ahh. Una ciotola verdissima","mid":"Buono. Per un soffio","fail":"Anche quest’anno sa di erba","early":"Troppo presto: le erbe sono dure","late":"Troppo tardi: il verde è svanito","fade":"Il verde è un po’ sbiadito","coarse":"Sono rimasti pezzi grossi","uneven":"Le erbe sono irregolari","again":"Un’altra ciotola","share":"Condividi","h1":"Tritare","b1":"Tocca il tagliere a ritmo. A tempo, le erbe diventano fini. Fuori tempo, restano pezzi grossi.","h2":"Versare","b2":"Con il dito, fai scivolare le erbe tritate nella pentola.","h3":"Servire","b3":"Quando il verde si diffonde, porta la ciotola alla pentola. Troppo presto le erbe sono dure. Troppo tardi diventano marroni.","snd":"Gioca con l’audio attivo.","pc":"Al computer: clic o barra spaziatrice per tritare. Trascina o freccia su per versare e servire."}}</script>
+<script type="application/json" id="data">{"lang":"it","url":"https://techgymjp.github.io/nanakusa/it/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Italiano","title":"Porridge di riso alle sette erbe","genre":"Gioco di cucina","desc":"Trita sette erbe a ritmo e servi il porridge quando è più verde. Una ciotola, 60 secondi.","loading":"Preparazione","play":"Inizia","how":"Come si gioca","back":"Indietro","cal":"Tocca 4 volte a ritmo","pour":"Fai scivolare le erbe nella pentola","serve":"Quando è più verde, porta la ciotola alla pentola","best":"Ahh. Una ciotola verdissima","mid":"Buono. Per un soffio","fail":"Anche quest’anno sa di erba","early":"Troppo presto: le erbe sono dure","late":"Troppo tardi: il verde è svanito","fade":"Il verde è un po’ sbiadito","coarse":"Sono rimasti pezzi grossi","uneven":"Le erbe sono irregolari","again":"Un’altra ciotola","share":"Condividi","h1":"Tritare","b1":"Tocca il tagliere a ritmo. A tempo, le erbe diventano fini. Fuori tempo, restano pezzi grossi.","h2":"Versare","b2":"Con il dito, fai scivolare le erbe tritate nella pentola.","h3":"Servire","b3":"Quando il verde si diffonde, porta la ciotola alla pentola. Troppo presto le erbe sono dure. Troppo tardi diventano marroni.","snd":"Gioca con l’audio attivo.","pc":"Al computer: clic o barra spaziatrice per tritare (tieni premuto per i fagioli). Frecce sinistra e destra per il fuoco. Trascina o freccia su per versare e servire.","fire":"Muovi la legna. Tieni la schiuma al bordo","hf":"Il fuoco","bf":"Tre volte, tra un taglio e l’altro, la schiuma sale. Legna a destra: più fuoco; a sinistra: meno. Tienila a un passo dal traboccare e il riso si apre come un fiore.","core":"È traboccato: il riso è duro al cuore","thin":"Il riso non si è aperto abbastanza","pick":"Scegli un porridge","n2":"Porridge di fagioli rossi","n3":"Bubur Ayam","lv1":"Facile","lv2":"Normale","lv3":"Difficile","today":"La ciotola di oggi","save":"Salva immagine","grind":"Premi a ritmo, lascia alla fine della barra","pourA":"Fai scivolare i fagioli nella pentola","serveA":"Quando è più rosso, porta la ciotola alla pentola","bestA":"Ahh. Una ciotola rossissima","failA":"Anche quest’anno sa di fagioli","pale":"Troppo presto: il rosso è pallido","dark":"Troppo tardi: il colore è torbido","lumpy":"Sono rimasti fagioli interi","b5":"Premi il pestello a ritmo e lascia alla fine della barra. Il rosso diventa più intenso se aspetti un po’.","top":"Ascolta e ripeti il ritmo per guarnire","serveB":"Servi prima che le cialde si ammorbidiscano","bestB":"Ahh. Una ciotola piena di vita","failB":"Anche oggi sa solo di porridge","off":"Dei condimenti sono caduti fuori","soggy":"Le cialde si sono ammorbidite","b6":"Porridge di pollo indonesiano. Prima cuoci, poi ripeti il ritmo che senti per aggiungere ogni condimento.","home":"Titolo"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

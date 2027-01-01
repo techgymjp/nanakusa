@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/three.min.js">
 <link rel="modulepreload" href="../js/scene.js">
+<link rel="modulepreload" href="../js/look.js">
 <link rel="modulepreload" href="../js/audio.js">
 </head>
 <body data-view="title">
@@ -58,9 +59,23 @@
   <h1>Uji wa Mchele na Majani Saba</h1>
   <nav>
     <button id="play" class="main" disabled>Inaandaa</button>
+    <button id="today" disabled>Bakuli la leo</button>
     <button id="how">Jinsi ya kucheza</button>
   </nav>
   <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="id">Bahasa Indonesia</option><option value="ru">Русский</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="th">ไทย</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="sw" selected>Kiswahili</option><option value="ta">தமிழ்</option></select>
+</section>
+
+<section id="pick">
+  <div>
+    <h2>Chagua uji</h2>
+    <div id="levels"><button data-level="0">Rahisi</button><button data-level="1">Kawaida</button><button data-level="2">Ngumu</button></div>
+    <div id="bowls">
+      <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>Uji wa Mchele na Majani Saba</span></button>
+      <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>Uji wa Mchele na Maharagwe Mekundu</span></button>
+      <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>Bubur Ayam</span></button>
+    </div>
+    <button id="pickBack">Rudi</button>
+  </div>
 </section>
 
 <section id="guide">
@@ -68,9 +83,14 @@
     <h2>Jinsi ya kucheza</h2>
     <ol>
       <li><svg viewBox="0 0 64 64"><path class="w" d="M6 44h52v8H6z"/><path class="g" d="M10 43c4-12 14-12 18-1 4-8 10-8 12 1z"/><path class="s" d="M40 12h8v30h-8z"/><path class="r" d="M40 4h8v9h-8z"/></svg><div><h3>Katakata</h3><p>Gusa ubao kwa mdundo. Ukilenga, majani yanakuwa madogo. Ukikosa, vipande vikubwa vinabaki.</p></div></li>
+      <li><svg viewBox="0 0 64 64"><path class="k" d="M8 22h48c0 16-10 22-24 22S8 38 8 22z"/><path class="p" d="M8 22c0-6 6-9 11-6 3-6 12-6 15-1 5-5 12-3 13 1 5-1 9 2 9 6z"/><path class="f" d="M32 62c-9 0-12-7-7-13 1 3 3 3 3 0 0-3 3-5 5-7 0 5 7 7 7 13 0 4-3 7-8 7z"/></svg><div><h3>Moto</h3><p>Mara tatu kati ya kukata, povu hupanda. Kuni kulia: moto mkali; kushoto: moto mdogo. Shikilia kabla tu halijamwagika, mchele utafunguka kama ua.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="k" d="M6 20h52c0 22-10 32-26 32S6 42 6 20z"/><path class="p" d="M10 20h44c-2 6-42 6-44 0z"/><path class="g" d="M18 14c0-8 8-10 12-6-2 7-6 9-12 6zM34 10c4-8 12-6 13 0-5 5-9 5-13 0z"/></svg><div><h3>Tia</h3><p>Telezesha majani yaliyokatwa kwa kidole hadi kwenye chungu.</p></div></li>
       <li><svg viewBox="0 0 64 64"><path class="r" d="M8 24h48c0 16-8 26-16 26v5H24v-5C16 50 8 40 8 24z"/><ellipse class="p" cx="32" cy="24" rx="24" ry="8"/><path class="g" d="M20 23c2-5 8-5 10-1-3 4-7 4-10 1zM34 26c3-5 9-4 11-1-4 4-8 4-11 1z"/></svg><div><h3>Pakua</h3><p>Kijani kikienea, vuta bakuli hadi kwenye chungu. Mapema mno, majani ni magumu. Ukichelewa, yanakuwa ya kahawia.</p></div></li>
     </ol>
+    <ul>
+      <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Uji wa Mchele na Maharagwe Mekundu</h3><p>Bonyeza mchi kwa mdundo na uachie mwisho wa mstari. Ukisubiri kidogo, wekundu hukolea.</p></div></li>
+      <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>Bubur Ayam</h3><p>Uji wa kuku wa Indonesia. Pika kwanza, kisha rudia mdundo unaousikia kuweka kila kitoweo.</p></div></li>
+    </ul>
     <p id="snd">Cheza ukiwa umewasha sauti.</p>
     <button id="guideBack" class="main">Rudi</button>
   </div>
@@ -80,7 +100,9 @@
   <button id="quit" aria-label="Rudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
+  <div id="sway"></div>
 </section>
 
 <section id="result">
@@ -90,11 +112,13 @@
     <nav>
       <button id="again" class="main">Bakuli lingine</button>
       <button id="share">Shiriki</button>
+      <button id="save">Hifadhi picha</button>
+      <button id="home">Mwanzo</button>
     </nav>
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"sw","url":"https://techgymjp.github.io/nanakusa/sw/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Kiswahili","title":"Uji wa Mchele na Majani Saba","genre":"Mchezo wa Kupika","desc":"Katakata majani saba kwa mdundo, kisha pakua uji ukiwa kijani kabisa. Bakuli moja, sekunde 60.","loading":"Inaandaa","play":"Anza","how":"Jinsi ya kucheza","back":"Rudi","cal":"Gusa mara 4 kwa mdundo","pour":"Telezesha majani kwenye chungu","serve":"Ukiwa kijani kabisa, leta bakuli kwenye chungu","best":"Ahh. Bakuli la kijani kabisa","mid":"Tamu. Bado kidogo tu","fail":"Mwaka huu pia una ladha ya nyasi","early":"Mapema mno: majani bado magumu","late":"Umechelewa: rangi ya kijani imeisha","fade":"Kijani kimefifia kidogo","coarse":"Vipande vikubwa vimebaki","uneven":"Majani hayakukatwa sawasawa","again":"Bakuli lingine","share":"Shiriki","h1":"Katakata","b1":"Gusa ubao kwa mdundo. Ukilenga, majani yanakuwa madogo. Ukikosa, vipande vikubwa vinabaki.","h2":"Tia","b2":"Telezesha majani yaliyokatwa kwa kidole hadi kwenye chungu.","h3":"Pakua","b3":"Kijani kikienea, vuta bakuli hadi kwenye chungu. Mapema mno, majani ni magumu. Ukichelewa, yanakuwa ya kahawia.","snd":"Cheza ukiwa umewasha sauti.","pc":"Kwenye kompyuta: bofya au bonyeza Space kukata. Buruta au bonyeza mshale wa juu kutia na kupakua."}}</script>
+<script type="application/json" id="data">{"lang":"sw","url":"https://techgymjp.github.io/nanakusa/sw/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"Kiswahili","title":"Uji wa Mchele na Majani Saba","genre":"Mchezo wa Kupika","desc":"Katakata majani saba kwa mdundo, kisha pakua uji ukiwa kijani kabisa. Bakuli moja, sekunde 60.","loading":"Inaandaa","play":"Anza","how":"Jinsi ya kucheza","back":"Rudi","cal":"Gusa mara 4 kwa mdundo","pour":"Telezesha majani kwenye chungu","serve":"Ukiwa kijani kabisa, leta bakuli kwenye chungu","best":"Ahh. Bakuli la kijani kabisa","mid":"Tamu. Bado kidogo tu","fail":"Mwaka huu pia una ladha ya nyasi","early":"Mapema mno: majani bado magumu","late":"Umechelewa: rangi ya kijani imeisha","fade":"Kijani kimefifia kidogo","coarse":"Vipande vikubwa vimebaki","uneven":"Majani hayakukatwa sawasawa","again":"Bakuli lingine","share":"Shiriki","h1":"Katakata","b1":"Gusa ubao kwa mdundo. Ukilenga, majani yanakuwa madogo. Ukikosa, vipande vikubwa vinabaki.","h2":"Tia","b2":"Telezesha majani yaliyokatwa kwa kidole hadi kwenye chungu.","h3":"Pakua","b3":"Kijani kikienea, vuta bakuli hadi kwenye chungu. Mapema mno, majani ni magumu. Ukichelewa, yanakuwa ya kahawia.","snd":"Cheza ukiwa umewasha sauti.","pc":"Kwenye kompyuta: bofya au Space kukata (shikilia kwa maharagwe). Mishale ya kushoto na kulia kwa moto. Buruta au mshale wa juu kutia na kupakua.","fire":"Sogeza kuni. Shikilia povu ukingoni","hf":"Moto","bf":"Mara tatu kati ya kukata, povu hupanda. Kuni kulia: moto mkali; kushoto: moto mdogo. Shikilia kabla tu halijamwagika, mchele utafunguka kama ua.","core":"Umemwagika: mchele una kiini kigumu","thin":"Mchele haukufunguka vya kutosha","pick":"Chagua uji","n2":"Uji wa Mchele na Maharagwe Mekundu","n3":"Bubur Ayam","lv1":"Rahisi","lv2":"Kawaida","lv3":"Ngumu","today":"Bakuli la leo","save":"Hifadhi picha","grind":"Bonyeza kwa mdundo, achia mwisho wa mstari","pourA":"Telezesha maharagwe kwenye chungu","serveA":"Ukiwa mwekundu kabisa, leta bakuli kwenye chungu","bestA":"Ahh. Bakuli jekundu kabisa","failA":"Mwaka huu pia una ladha ya maharagwe","pale":"Mapema mno: wekundu umepauka","dark":"Umechelewa: rangi imechafuka","lumpy":"Maharagwe mazima yamebaki","b5":"Bonyeza mchi kwa mdundo na uachie mwisho wa mstari. Ukisubiri kidogo, wekundu hukolea.","top":"Sikiliza, kisha rudia mdundo kuweka vitoweo","serveB":"Andaa kabla chipsi hazijalainika","bestB":"Ahh. Bakuli lililochangamka","failB":"Leo pia una ladha ya uji mtupu","off":"Vitoweo vimeanguka nje","soggy":"Chipsi zimelainika","b6":"Uji wa kuku wa Indonesia. Pika kwanza, kisha rudia mdundo unaousikia kuweka kila kitoweo.","home":"Mwanzo"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>
