@@ -80,6 +80,7 @@
       <button data-recipe="uji"><img src="../assets/bowl-uji.jpg" alt="" width="240" height="240"><span>東非小米粥 Uji</span></button>
       <button data-recipe="khichdi"><img src="../assets/bowl-khichdi.jpg" alt="" width="240" height="240"><span>印度豆粥 Khichdi</span></button>
       <button data-recipe="polenta"><img src="../assets/bowl-polenta.jpg" alt="" width="240" height="240"><span>義式玉米粥</span></button>
+      <button id="gather"><img src="../assets/gather.jpg" alt="" width="240" height="240"><span>採野菜</span></button>
     </div>
     <button id="pickBack">返回</button>
   </div>
@@ -105,6 +106,7 @@
       <li><img src="../assets/bowl-uji.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>東非小米粥 Uji</h3><p>東非的雜糧粥。鼓聲響時用手指搓出泡沫，鼓聲停了就立刻停住。</p></div></li>
       <li><img src="../assets/bowl-khichdi.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>印度豆粥 Khichdi</h3><p>印度的米豆粥。數著3・2・2的節拍，從香料開始依序放入。</p></div></li>
       <li><img src="../assets/bowl-polenta.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>義式玉米粥</h3><p>義大利的玉米粥。緊跟著畫8字的光點。</p></div></li>
+      <li><img src="../assets/gather.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>採野菜</h3><p>在殘雪的原野尋找七草。用手指撥開雪，找到一樣的葉子後，慢慢往上拉。沒有時間限制。圖中的草不能用來辨認真正的植物。</p><p><b>採真正的野草，請與內行人同行</b></p></div></li>
     </ul>
     <p id="snd">請開啟聲音遊玩。</p>
     <button id="guideBack" class="main">返回</button>
@@ -114,6 +116,8 @@
 <section id="hud">
   <button id="quit" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <p id="hint" aria-live="polite"></p>
+  <div id="want"><img id="leaf" alt=""><b id="leafName"></b></div>
+  <p id="wild">採真正的野草，請與內行人同行</p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
   <div id="strip" dir="ltr"><b id="cursor"></b></div>
   <div id="swipe"></div>
@@ -133,7 +137,7 @@
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"zh-Hant","url":"https://techgymjp.github.io/nanakusa/zh-Hant/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"繁體中文","title":"鹹粥","genre":"料理遊戲","desc":"跟著節拍切碎七種青草，在最翠綠的瞬間盛碗。一碗60秒的料理遊戲。","loading":"準備中","play":"開始","how":"玩法","back":"返回","cal":"跟著聲音敲4下","pour":"把青草滑進鍋裡","serve":"最翠綠時，把碗拉到鍋邊","best":"呼。最翠綠的一碗","mid":"好吃，只差一點","fail":"今年也是草的味道","early":"太早了，青草還硬","late":"等太久，綠色褪掉了","fade":"綠色有點褪了","coarse":"留下了大塊的草","uneven":"青草切得不均勻","again":"再來一碗","share":"分享","h1":"切","b1":"跟著節拍敲砧板。越準切得越細，沒對上就會留下大塊。","h2":"放","b2":"用手指把切好的青草滑進鍋裡。","h3":"盛","b3":"綠色散開後，把碗拉到鍋邊。太早青草還硬，太晚會變成褐色。","snd":"請開啟聲音遊玩。","pc":"電腦：點擊或按空白鍵切菜（紅豆要按住）。左右鍵控制火候。拖曳或按向上鍵來放料和盛碗。","fire":"左右移動柴火，讓泡沫停在鍋邊","hf":"火候","bf":"切菜之間，泡沫會升起3次。柴火往右變強，往左變弱。停在快要溢出的瞬間，米粒就會像花一樣綻開。","core":"溢出來了，米心還硬","thin":"米粒開得不夠","pick":"選一碗粥","n2":"日式紅豆粥","n3":"印尼雞粥 Bubur Ayam","today":"今日一碗","save":"儲存圖片","grind":"跟著節拍按住，到長條結尾放開","pourA":"把紅豆滑進鍋裡","serveA":"最紅潤時，把碗拉到鍋邊","bestA":"呼。最紅潤的一碗","failA":"今年也是豆子的味道","pale":"太早了，紅色還淡","dark":"等太久，顏色變濁了","lumpy":"還有整顆的豆子","b5":"跟著節拍按下研磨棒，到長條結尾放開。稍微等一下，紅色會更深。","top":"先聽，再照同樣節拍放配料","serveB":"蝦餅變軟前端上桌","bestB":"呼。熱鬧的一碗","failB":"今天也只有白粥的味道","off":"配料掉到外面了","soggy":"蝦餅變軟了","b6":"印尼的雞肉粥。先煮好，再照聽到的節拍放上每樣配料。","home":"回標題","n4":"廣東粥","n5":"菲律賓雞粥 Arroz Caldo","n6":"燕麥粥","best4":"呼。像絲綢一樣綿滑的一碗","best5":"呼。暖到心裡的金黃一碗","best6":"呼。一個結塊都沒有","stir":"跟著光點，不停攪拌","lump":"找出結塊，壓散它","toss":"跟著節拍，往箭頭方向撥","pourG":"把料滑進鍋裡","serveG":"最金黃時，把碗拉到鍋邊","serveC":"凝固之前，把碗拉到鍋邊","paleG":"太早了，黃色還淡","burnt":"有些料焦了","grainy":"還有整顆的米粒","lumps":"還有結塊","stiff":"等太久，凝固了","b7":"中國廣東的粥。跟著光點不停攪拌，米粒會化開，變得綿滑。","b8":"菲律賓的雞肉粥。跟著節拍左右撥動，從薑開始依序炒香。","b9":"用燕麥煮的粥。手不要停，把冒出來的結塊用木匙壓散。","n1":"七種青草粥","n7":"韓式南瓜粥","n8":"蕎麥粥 Kasha","n9":"東非小米粥 Uji","n10":"印度豆粥 Khichdi","n11":"義式玉米粥","best7":"呼。黃得發亮的一碗","best8":"呼。香噴噴的一碗","best9":"呼。泡沫綿密的一碗","best10":"呼。香料劈啪作響的一碗","best11":"呼。油亮滑順的一碗","mash":"圓圈縮到最小時，敲南瓜","roast":"按住翻炒，金黃時放開","rub":"鼓聲響時搓動，停了就停","tala":"數3・2・2，放入香料","eight":"跟著光點畫8字","b10":"韓國的南瓜粥。圓圈縮到最小的那一拍，敲碎南瓜。","b11":"東歐的蕎麥粥。按住時才會受熱，炒到金黃就放開。","b12":"東非的雜糧粥。鼓聲響時用手指搓出泡沫，鼓聲停了就立刻停住。","b13":"印度的米豆粥。數著3・2・2的節拍，從香料開始依序放入。","b14":"義大利的玉米粥。緊跟著畫8字的光點。","boiled":"溢出來了","weak":"火候不夠"}}</script>
+<script type="application/json" id="data">{"lang":"zh-Hant","url":"https://techgymjp.github.io/nanakusa/zh-Hant/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"繁體中文","title":"鹹粥","genre":"料理遊戲","desc":"跟著節拍切碎七種青草，在最翠綠的瞬間盛碗。一碗60秒的料理遊戲。","loading":"準備中","play":"開始","how":"玩法","back":"返回","cal":"跟著聲音敲4下","pour":"把青草滑進鍋裡","serve":"最翠綠時，把碗拉到鍋邊","best":"呼。最翠綠的一碗","mid":"好吃，只差一點","fail":"今年也是草的味道","early":"太早了，青草還硬","late":"等太久，綠色褪掉了","fade":"綠色有點褪了","coarse":"留下了大塊的草","uneven":"青草切得不均勻","again":"再來一碗","share":"分享","h1":"切","b1":"跟著節拍敲砧板。越準切得越細，沒對上就會留下大塊。","h2":"放","b2":"用手指把切好的青草滑進鍋裡。","h3":"盛","b3":"綠色散開後，把碗拉到鍋邊。太早青草還硬，太晚會變成褐色。","snd":"請開啟聲音遊玩。","pc":"電腦：點擊或按空白鍵切菜（紅豆要按住）。左右鍵控制火候。拖曳或按向上鍵來放料和盛碗。","fire":"左右移動柴火，讓泡沫停在鍋邊","hf":"火候","bf":"切菜之間，泡沫會升起3次。柴火往右變強，往左變弱。停在快要溢出的瞬間，米粒就會像花一樣綻開。","core":"溢出來了，米心還硬","thin":"米粒開得不夠","pick":"選一碗粥","n2":"日式紅豆粥","n3":"印尼雞粥 Bubur Ayam","today":"今日一碗","save":"儲存圖片","grind":"跟著節拍按住，到長條結尾放開","pourA":"把紅豆滑進鍋裡","serveA":"最紅潤時，把碗拉到鍋邊","bestA":"呼。最紅潤的一碗","failA":"今年也是豆子的味道","pale":"太早了，紅色還淡","dark":"等太久，顏色變濁了","lumpy":"還有整顆的豆子","b5":"跟著節拍按下研磨棒，到長條結尾放開。稍微等一下，紅色會更深。","top":"先聽，再照同樣節拍放配料","serveB":"蝦餅變軟前端上桌","bestB":"呼。熱鬧的一碗","failB":"今天也只有白粥的味道","off":"配料掉到外面了","soggy":"蝦餅變軟了","b6":"印尼的雞肉粥。先煮好，再照聽到的節拍放上每樣配料。","home":"回標題","n4":"廣東粥","n5":"菲律賓雞粥 Arroz Caldo","n6":"燕麥粥","best4":"呼。像絲綢一樣綿滑的一碗","best5":"呼。暖到心裡的金黃一碗","best6":"呼。一個結塊都沒有","stir":"跟著光點，不停攪拌","lump":"找出結塊，壓散它","toss":"跟著節拍，往箭頭方向撥","pourG":"把料滑進鍋裡","serveG":"最金黃時，把碗拉到鍋邊","serveC":"凝固之前，把碗拉到鍋邊","paleG":"太早了，黃色還淡","burnt":"有些料焦了","grainy":"還有整顆的米粒","lumps":"還有結塊","stiff":"等太久，凝固了","b7":"中國廣東的粥。跟著光點不停攪拌，米粒會化開，變得綿滑。","b8":"菲律賓的雞肉粥。跟著節拍左右撥動，從薑開始依序炒香。","b9":"用燕麥煮的粥。手不要停，把冒出來的結塊用木匙壓散。","n1":"七種青草粥","n7":"韓式南瓜粥","n8":"蕎麥粥 Kasha","n9":"東非小米粥 Uji","n10":"印度豆粥 Khichdi","n11":"義式玉米粥","best7":"呼。黃得發亮的一碗","best8":"呼。香噴噴的一碗","best9":"呼。泡沫綿密的一碗","best10":"呼。香料劈啪作響的一碗","best11":"呼。油亮滑順的一碗","mash":"圓圈縮到最小時，敲南瓜","roast":"按住翻炒，金黃時放開","rub":"鼓聲響時搓動，停了就停","tala":"數3・2・2，放入香料","eight":"跟著光點畫8字","b10":"韓國的南瓜粥。圓圈縮到最小的那一拍，敲碎南瓜。","b11":"東歐的蕎麥粥。按住時才會受熱，炒到金黃就放開。","b12":"東非的雜糧粥。鼓聲響時用手指搓出泡沫，鼓聲停了就立刻停住。","b13":"印度的米豆粥。數著3・2・2的節拍，從香料開始依序放入。","b14":"義大利的玉米粥。緊跟著畫8字的光點。","boiled":"溢出來了","weak":"火候不夠","n12":"採野菜","seek":"撥開雪，找出一樣的葉子","pull":"慢慢往上拉","slip":"別急，慢慢來","wild":"採真正的野草，請與內行人同行","full":"七草都採齊了","cook":"煮七草粥","b15":"在殘雪的原野尋找七草。用手指撥開雪，找到一樣的葉子後，慢慢往上拉。沒有時間限制。圖中的草不能用來辨認真正的植物。"}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

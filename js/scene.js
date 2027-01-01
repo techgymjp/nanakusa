@@ -10,7 +10,7 @@ const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz));
 
 // ---- 形を1つのメッシュにまとめる ----
-class Build {
+export class Build {
   p = []; n = []; c = []; u = [];
   add(g, color, m, uv) { // uv: 葉の絵の中の1点か、[x0,y0,x1,y1]
     g = g.index ? g.toNonIndexed() : g.clone(); if (m) g.applyMatrix4(m);
@@ -26,7 +26,8 @@ class Build {
     return new T.Mesh(g, mat);
   }
 }
-const WHITE = [...K.cell(7, .05, .1), ...K.cell(7, .45, .9)], STEM = [...K.cell(7, .55, .1), ...K.cell(7, .95, .9)];
+export const WHITE = [...K.cell(7, .05, .1), ...K.cell(7, .45, .9)];
+export const STEM = [...K.cell(7, .55, .1), ...K.cell(7, .95, .9)];
 const X0 = 1.18, LEN = 2.36, BOARD_Y = .22;
 
 /** 七草の1種を、拍ごとの輪切りに分けて作る */
@@ -394,7 +395,8 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
   const api = {
     inst, chunk, grains, roast, ingredient, lump, potPoint, spoonTo, settle, S, cam, VIEW, resize, update, reset, view, showHerb, note, release, showBowl, serve, render: () => gl.render(scene, cam),
     chop() { S.chop = 0; }, setMode(m) { S.mode = m; }, setDrag(v) { S.drag = clamp(v, 0, 1.4); }, krupukIn() { S.kr = .001; S.mode = 'present'; },
-    lowerQuality() { if (dpr > .9) { dpr = Math.max(.85, dpr - .25); resize(); return true; } if (sun.castShadow) { sun.castShadow = false; return true; } return false; },
+    lowerQuality() { if (dpr > .9) { dpr = Math.max(.85, dpr - .25); resize(); return true; } if (sun.castShadow) { sun.castShadow = false; return 'shadow'; } return false; },
+    gl, leafMat, soilTex: [cl, cln],
     perPixel: () => 2 * Math.tan(cam.fov * Math.PI / 360) * 9.6 / H * 1.25,
     /** 真上から見た椀を、正方形の絵にする */
     photo(size) { const a = cam.aspect, p = cam.position.clone(), q = cam.quaternion.clone(); gl.setPixelRatio(1); gl.setSize(size, size, false); cam.aspect = 1; cam.fov = 34; cam.updateProjectionMatrix(); cam.position.set(0, 5.2, BOWL.z + .75); cam.lookAt(0, .45, BOWL.z + .1); steam.forEach(m => m.visible = false); gl.shadowMap.needsUpdate = true; gl.render(scene, cam); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(canvas, 0, 0); steam.forEach(m => m.visible = true); cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = a; resize(); gl.render(scene, cam); return c; },

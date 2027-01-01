@@ -5,6 +5,7 @@
 遊ぶ：https://techgymjp.github.io/nanakusa/
 
 - **数字の調整**：すべて `js/config.js`（拍の判定、火加減、色の時間）
+- **草を摘む**：`js/field.js`。時間も失敗もない遊び。遊んでいる間と結果には「本物の野草は、詳しい人と一緒に」（`wild`）を必ず出す。サーバーは使わない
 - **曲**：`js/audio.js` の `N_TUNE` など（このゲームのために書いたもの。[拍, 高さ, 長さ]）
 - **文と翻訳**：`tools/i18n.mjs` と `tools/i18n-more.mjs` を直して `node tools/build-pages.mjs`（20言語の HTML を作り直す。`index.html` と各言語のフォルダは直接直さない）
 - **テスト**：`node --test`

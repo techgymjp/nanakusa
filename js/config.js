@@ -75,3 +75,12 @@ export const RUB = { go: [1.5, 0.7], stop: [0.25, 0.75], grace: 0.35 };
 export const TRACE = { fine: 0.3, mid: 0.52 };
 // アロス・カルド：払ったとみなす指の動き（画面の点）と、判定の広さ
 export const TOSS = { px: 20, window: 1.4 };
+
+// 草を摘む：速さと長さは、画面の高さを1とした割合
+export const GATHER = {
+  pull: 0.16,              // 抜けるまでに引く長さ
+  fast: 0.8,               // 1秒にこれより速く引くと、手がすべる
+  reach: 0.52,             // 草をつかめる距離（野原の長さ）
+  brush: 0.44,             // 雪をはらう指の太さ
+  bare: 0.09,              // 雪がこれより薄ければ、つかめる
+};

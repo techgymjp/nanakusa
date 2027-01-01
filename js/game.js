@@ -2,6 +2,7 @@ import { CFG, FIRE, LUMP, TOSS, MASH, ROAST, RUB } from './config.js';
 import { judge, nearest, calibrate, timeline, stepFoam, judgeStir, judgeLump, judgeRoast, judgeRub, judgeTrace, eight, verdict, daily } from './rules.js';
 import * as snd from './audio.js';
 import { createScene } from './scene.js';
+import { createField } from './field.js';
 
 const $ = id => document.getElementById(id), D = JSON.parse($('data').textContent), t = D.t;
 const pc = matchMedia('(hover:hover) and (pointer:fine)').matches, stage = $('stage');
@@ -11,14 +12,29 @@ if (pc) { const p = document.createElement('p'); p.textContent = t.pc; $('snd').
 
 let sc, view = v => { document.body.dataset.view = v; };
 const hint = s => { $('hint').textContent = s; }, swipe = on => { $('swipe').className = on ? 'on' : ''; };
-const NAME = { nana: t.n1, azuki: t.n2, bubur: t.n3, congee: t.n4, caldo: t.n5, oats: t.n6, hobak: t.n7, kasha: t.n8, uji: t.n9, khichdi: t.n10, polenta: t.n11 }, LINE = { nana: [t.best, t.fail], azuki: [t.bestA, t.failA], bubur: [t.bestB, t.failB], congee: [t.best4, t.failB], caldo: [t.best5, t.failB], oats: [t.best6, t.failB], hobak: [t.best7, t.failB], kasha: [t.best8, t.failB], uji: [t.best9, t.failB], khichdi: [t.best10, t.failB], polenta: [t.best11, t.failB] };
+const NAME = { nana: t.n1, azuki: t.n2, bubur: t.n3, congee: t.n4, caldo: t.n5, oats: t.n6, hobak: t.n7, kasha: t.n8, uji: t.n9, khichdi: t.n10, polenta: t.n11, gather: t.n12 }, LINE = { nana: [t.best, t.fail], azuki: [t.bestA, t.failA], bubur: [t.bestB, t.failB], congee: [t.best4, t.failB], caldo: [t.best5, t.failB], oats: [t.best6, t.failB], hobak: [t.best7, t.failB], kasha: [t.best8, t.failB], uji: [t.best9, t.failB], khichdi: [t.best10, t.failB], polenta: [t.best11, t.failB] };
 const POUR = { nana: t.pour, azuki: t.pourA, caldo: t.pourG, kasha: t.pourG, khichdi: t.pourG }, SERVE = { nana: t.serve, azuki: t.serveA, caldo: t.serveG, congee: t.serveC, oats: t.serveC, hobak: t.serveC, kasha: t.serveC, uji: t.serveC, khichdi: t.serveG, polenta: t.serveC };
 const HINT = { grind: t.grind, stir: t.stir, lump: t.lump, toss: t.toss, top: t.top, mash: t.mash, roast: t.roast, rub: t.rub, tala: t.tala, eight: t.eight };
 const IN_POT = ['congee', 'oats', 'uji', 'polenta', 'hobak'], POTSIDE = ['stir', 'lump', 'mash', 'rub', 'eight'], FREE = ['congee', 'oats', 'uji', 'polenta', 'kasha']; // 拍をたたかない粥は、遅れの調整をしない
 let phase = 'idle', game = { recipe: 'nana' }, spb = 60 / CFG.bpm, tl, start = 0, next = 0, ni = 0, si = -1, held = null, cuts = [], taps = [], calUntil = 0, offset = 0, served = 0, timers = [], rice, fire = null, photo = null, lumps = [], flick = null, turn = { a: null, sum: 0 }, shown = 0, pan = null;
+let field = null;
 const later = (s, f) => timers.push({ s, f });
 
+// ---- 草を摘む ----
+function gather() {
+  game = { recipe: 'gather' }; timers = []; grab = held = fire = photo = null; snd.unlock(); snd.musicOff(.1); later(.3, () => snd.calm(true));
+  field ||= createField(sc, (e, k, pic) => {
+    if (e === 'want') { $('leaf').src = pic; $('leafName').textContent = D.herbs[k]; hint(k ? '' : t.seek); }
+    if (e === 'snow') { snd.play('snow'); if ($('hint').textContent !== t.seek) hint(''); } if (e === 'hold') { snd.play('tool2', 0, 1.2); hint(t.pull); } if (e === 'let') hint(t.pull); if (e === 'other') snd.play('tool4', 0, .9);
+    if (e === 'slip') { snd.play('snow', 0, .8); hint(t.slip); } if (e === 'free') { snd.play('root'); hint(''); } if (e === 'basket') snd.play('fine', 0, .45);
+    if (e === 'done') { $('line').textContent = t.full; $('why').textContent = t.wild; $('again').textContent = t.cook; snd.play('bloom', 0, .7); phase = 'result'; view('result'); document.body.dataset.mode = 'gather'; later(.5, makePhoto); $('again').focus({ preventScroll: true }); }
+  });
+  phase = 'gather'; $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); document.body.dataset.mode = 'gather'; view('play'); field.start();
+}
+function leaveField() { document.body.dataset.mode = ''; $('again').textContent = t.again; }
+
 function begin(g = game) {
+  leaveField(); if (g.recipe === 'gather') g = { recipe: 'nana' };
   game = g; tl = timeline(g.recipe); rice = { over: 0, hold: 0, n: 0, time: 0 };
   snd.calm(false); snd.musicOff(.06); snd.unlock(); sc.reset(g.recipe, g.order); sc.S.total = tl.notes.length; sc.setMode('chop'); sc.view('play'); view('play');
   cuts = []; taps = []; timers = []; start = next = ni = calUntil = 0; si = -1; held = fire = photo = null; snd.grind(0); snd.boil(0);
@@ -190,7 +206,7 @@ function finish() {
 }
 /** 共有用の1枚：真上から見た椀 */
 function makePhoto() {
-  const s = 1080, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = s; c.height = 1280; g.fillStyle = '#17202b'; g.fillRect(0, 0, s, 1280); g.drawImage(sc.photo(s), 0, 0);
+  const s = 1080, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = s; c.height = 1280; g.fillStyle = '#17202b'; g.fillRect(0, 0, s, 1280); g.drawImage(game.recipe === 'gather' ? field.photo(s) : sc.photo(s), 0, 0);
   g.fillStyle = '#f6f1e4'; g.textAlign = 'center'; g.direction = document.documentElement.dir; const f = getComputedStyle($('line')).fontFamily; let z = 64; do g.font = `${z}px ${f}`; while (g.measureText($('line').textContent).width > 980 && --z > 20); g.fillText($('line').textContent, s / 2, 1172);
   g.font = `32px system-ui,sans-serif`; g.globalAlpha = .8; g.fillText([NAME[game.recipe], game.today, '#techgym'].filter(Boolean).join('  '), s / 2, 1234);
   c.toBlob(b => { photo = b && new File([b], `nanakusa-${game.today || game.recipe}.jpg`, { type: 'image/jpeg' }); }, 'image/jpeg', .9);
@@ -201,6 +217,7 @@ let grab = null, keys = 0, finger = null;
 stage.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button) return; e.preventDefault(); if (!snd.running()) snd.unlock();
   finger = { x: e.clientX, y: e.clientY }; try { stage.setPointerCapture(e.pointerId); } catch {}
+  if (phase === 'gather') return field.down(e.clientX, e.clientY, e.timeStamp);
   if (['pour', 'serve', 'present'].includes(phase)) { grab = { y: e.clientY }; swipe(0); } else if (fire) { grab = { x: e.clientX, h: sc.S.heat }; $('sway').className = ''; }
   else if (phase === 'play' && game.recipe === 'kasha') grab = { roast: 1 };
   else if (phase === 'play' && game.recipe === 'hobak') mash(e.clientX, e.clientY, e.timeStamp);
@@ -208,6 +225,7 @@ stage.addEventListener('pointerdown', e => {
   else { tap(e.timeStamp); if (phase === 'play' && game.recipe === 'caldo') { grab = { toss: 1 }; flick = null; sweep(e.clientX, e.timeStamp); } }
 });
 stage.addEventListener('pointermove', e => {
+  if (phase === 'gather') { if (finger && e.isPrimary) field.move(e.clientX, e.clientY, e.timeStamp); return; }
   if (finger && e.isPrimary) finger = { x: e.clientX, y: e.clientY }; if (!grab || !e.isPrimary) return;
   if (grab.free) { if (phase === 'play' && !fire) stirTo(e.clientX, e.clientY); return; }
   if (grab.roast) return;
@@ -215,7 +233,7 @@ stage.addEventListener('pointermove', e => {
   if (grab.x !== undefined) { if (fire && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, grab.h + (e.clientX - grab.x) / Math.min(420, innerWidth) * 1.5)); return; }
   const d = (grab.y - e.clientY) * sc.perPixel(); sc.setDrag(d); if (d >= CFG.drag) { grab = null; reach(); }
 });
-for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { lift(e.timeStamp); turn.a = finger = null; if (grab) { if (grab.y !== undefined) sc.setDrag(0); grab = null; } });
+for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { if (phase === 'gather') { finger = null; return field.up(); } lift(e.timeStamp); turn.a = finger = null; if (grab) { if (grab.y !== undefined) sc.setDrag(0); grab = null; } });
 function reach() { if (phase === 'pour') pour(); else if (phase === 'serve' || phase === 'present') serve(); }
 addEventListener('keydown', e => {
   if (document.body.dataset.view !== 'play' || e.target === $('quit')) return;
@@ -227,11 +245,12 @@ addEventListener('keyup', e => { if (e.code === 'Space') { lift(e.timeStamp); if
 addEventListener('contextmenu', e => { if (e.target === stage) e.preventDefault(); });
 
 // ---- 画面 ----
-function toTitle() { phase = 'idle'; timers = []; grab = held = fire = null; snd.grind(0); snd.boil(0); snd.musicOff(.05); later(.4, () => snd.calm(true)); sc.reset('nana'); sc.setMode('title'); sc.view('title'); view('title'); $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); }
+function toTitle() { leaveField(); game = { recipe: 'nana' }; phase = 'idle'; timers = []; grab = held = fire = null; snd.grind(0); snd.boil(0); snd.musicOff(.05); later(.4, () => snd.calm(true)); sc.reset('nana'); sc.setMode('title'); sc.view('title'); view('title'); $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); }
 $('play').onclick = () => { view('pick'); snd.unlock(); }; $('again').onclick = () => begin(); $('quit').onclick = $('home').onclick = toTitle;
 $('how').onclick = () => { view('guide'); $('guide').scrollTop = 0; }; $('guideBack').onclick = $('pickBack').onclick = () => view('title');
 $('today').onclick = () => { const d = daily(); begin({ recipe: d.recipe, order: d.order, seed: d.seed, today: d.key }); };
 document.querySelectorAll('[data-recipe]').forEach(b => b.onclick = () => begin({ recipe: b.dataset.recipe }));
+$('gather').onclick = gather;
 $('lang').onchange = e => { const l = e.target.value; store.set('lang', l); location.href = (D.lang === 'ja' ? './' : '../') + (l === 'ja' ? '' : l + '/'); };
 $('share').onclick = async () => {
   const text = `${$('line').textContent} | ${NAME[game.recipe]}${game.today ? ' ' + game.today : ''} #techgym`;
@@ -257,14 +276,17 @@ function frame(ms) {
     if (phase === 'play' && game.recipe === 'nana' && !fire) { const a = tl.notes[ni - 1], z = tl.notes[ni]; if (z) bp = Math.min(1, Math.max(0, a ? (b - a.b) / (z.b - a.b) : 1 - (z.b - b))); } // 包丁は、次に刻む拍へ向けて振り上げる
     if (phase === 'play') { misses(dt); if (phase === 'play') sections(); if (fire) { if (keys && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, sc.S.heat + keys * dt * 1.3)); burn(dt); } }
   }
+  if (game.recipe === 'gather') { field.update(dt); field.render(); return quality(raw); }
   if (!fire) { sc.S.foam *= Math.exp(-dt * 5); sc.S.heat += (.32 - sc.S.heat) * Math.min(1, dt * 3); sc.S.lit = 1; }
   sc.update(dt, bp); sc.render();
-  n++; if (raw > .024) slow++; if (n === 60) { if (slow > 30) sc.lowerQuality(); n = slow = 0; } // 重い端末では、描く細かさを下げる
+  quality(raw);
 }
+/** 重い端末では、描く細かさを下げる */
+function quality(raw) { n++; if (raw > .024) slow++; if (n === 60) { if (slow > 30 && sc.lowerQuality() === 'shadow') field?.noShadow(); n = slow = 0; } }
 
 // ---- 準備：音と絵をすべて作ってから、始められるようにする ----
 try { [sc] = await Promise.all([createScene(stage, !pc), snd.load(), document.fonts?.ready]); sc.warm(); } catch (e) { console.error(e); $('play').textContent = '⚠'; throw e; }
-addEventListener('resize', sc.resize); snd.calm(true);
+addEventListener('resize', () => { sc.resize(); field?.resize(); }); snd.calm(true);
 requestAnimationFrame(m => { prev = m; frame(m); });
 $('play').disabled = $('today').disabled = false; $('play').textContent = t.play; document.body.classList.add('ready');
-if (location.hash === '#dev') window.dev = { sc, snd, begin, finish, get: () => ({ phase, start, offset, cuts, ni, served, spb, tl, rice, fire, held, soak: sc.S.soak, kr: sc.S.kr, photo, sec: tl?.sections[si] }) };
+if (location.hash === '#dev') window.dev = { get field() { return field; }, sc, snd, begin, finish, get: () => ({ phase, start, offset, cuts, ni, served, spb, tl, rice, fire, held, soak: sc.S.soak, kr: sc.S.kr, photo, sec: tl?.sections[si] }) };

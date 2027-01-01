@@ -70,6 +70,9 @@ export async function load() {
     low: () => norm(mix([wood(165, .12, .1), 1], [Float32Array.from([...new Float32Array(SR * .28 | 0), ...wood(124, .16, .1)]), 1]), .6),
     hiss: () => norm(band(render(1.1, t => noise() * Math.min(1, t * 30) * Math.exp(-t * 3.4)), 3800, .5), .5),
     drop: () => norm(mix([wood(520, .03, .8), .6], [band(render(.1, t => noise() * Math.exp(-t * 50)), 3000, .6), 1]), .6),
+    // 雪をなでる、さくっという音。根が抜ける音
+    snow: () => norm(band(render(.2, t => noise() * (.4 + .6 * Math.random() ** 3) * Math.sin(Math.min(1, t / .2) * 3.14)), 2400, .45), .3),
+    root: () => norm(mix([band(render(.28, t => noise() * (Math.random() < .12 ? 2.5 : .35) * Math.exp(-t * 11)), 700, .6), 1], [render(.16, t => Math.sin(6.283 * (190 * t + 420 * t * t)) * Math.exp(-t * 26)), .5]), .6),
     grind: () => { const n = band(render(.48, () => noise()), 950, .9); return norm(n.map((v, i) => v * (.35 + .65 * Math.abs(Math.sin(i / n.length * 12.566)))), .5); },
     boil: () => { const a = new Float32Array(SR * 2); for (let k = 0; k < 90; k++) { const f = rnd(110, 330), o = Math.random() * a.length | 0, d = rnd(25, 60); for (let i = 0; i < SR * .12; i++) a[(o + i) % a.length] += Math.sin(6.283 * f * i / SR * (1 + i / SR * 6)) * Math.exp(-i / SR * d) * Math.min(1, i / 60); } return norm(a, .5); },
   };

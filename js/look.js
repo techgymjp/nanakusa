@@ -117,6 +117,12 @@ export function atlas() {
   });
   return data(out, w, h, true);
 }
+/** 手本にする葉の絵 */
+export function leafPicture(k) { const c = document.createElement('canvas'); c.width = W; c.height = HH; DRAW[k](c.getContext('2d')); return c.toDataURL(); }
+/** 雪の粒のざらつき */
+export function snowGrain(s) { const H = new Float32Array(s * s); for (let i = 0; i < s * s / 9; i++) { const r = rr(1, 3.2); blob(H, s, R() * s, R() * s, r, r, 0, r * .8 + R() * .8); } const t = normals(H, s, .55); t.wrapS = t.wrapT = T.RepeatWrapping; return t; }
+/** かごの編み目 */
+export const weave = () => canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#3c2815'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { const over = (x + y) % 2, c = rr(-12, 12), q = g.createLinearGradient(0, y * 16, 0, y * 16 + 16); q.addColorStop(0, '#6b4a28'); q.addColorStop(.4, over ? `rgb(${206 + c},${166 + c},${108 + c})` : `rgb(${160 + c},${120 + c},${72 + c})`); q.addColorStop(1, '#553a1f'); g.fillStyle = q; g.fillRect(x * 16 + (over ? -1 : 3), y * 16 + 1, over ? 18 : 10, 14); } });
 /** k番の葉の絵の中の位置 */
 export const cell = (k, u, v) => [(k % 2 + .004 + u * .992) / 2, ((k >> 1) + .01 + v * .98) / 4];
 /** 切れはし：片側は包丁のまっすぐな切り口、片側は葉のぎざぎざ。葉脈つき（色はあとで掛ける） */

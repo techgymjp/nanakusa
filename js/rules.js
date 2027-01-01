@@ -1,4 +1,4 @@
-import { CFG, FIRE, RECIPES, STIR, LUMP, ROAST, RUB, TRACE } from './config.js';
+import { CFG, FIRE, RECIPES, STIR, LUMP, ROAST, RUB, TRACE, GATHER } from './config.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** 拍とのずれ → 出来。w は判定の広さの倍率 */
@@ -103,3 +103,12 @@ export function daily(date = new Date()) {
   for (let i = 6; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return { key, recipe, order, seed: rnd() * 6.28 };
 }
+
+/** 野原の草の並び。kind 0〜6 は七草（どれも必ずある）、-1 は枯れ草。snow は雪に埋まっているか */
+export function meadow(rnd = Math.random) {
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const kinds = mix([0, 1, 2, 3, 4, 5, 6, ...mix([0, 1, 2, 3, 4, 5, 6]).slice(0, 3), -1, -1, -1, -1, -1]), snow = mix(Array.from({ length: 15 }, (_, i) => i < 9));
+  return kinds.map((kind, i) => { const row = Math.floor(i / 3); return { kind, snow: snow[i], x: (i % 3 - 1) * 1.16 + (row % 2 ? .12 : -.12) + (rnd() - .5) * .2, z: -2.5 + row * 1.05 + (rnd() - .5) * .22 }; });
+}
+/** 草を引く。pulled と speed は画面の高さに対する割合 */
+export const judgePull = (pulled, speed) => speed > GATHER.fast ? 'slip' : pulled >= GATHER.pull ? 'free' : 'hold';

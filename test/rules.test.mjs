@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CFG, FIRE, RECIPES } from '../js/config.js';
-import { judgeRoast, judgeRub, judgeTrace, judgeStir, judgeLump, judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
+import { meadow, judgePull, judgeRoast, judgeRub, judgeTrace, judgeStir, judgeLump, judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
 import { LANGS, KEYS } from '../tools/i18n.mjs';
 
 test('刻み：0.064以内は細かい、0.12超は大きい', () => {
@@ -67,3 +67,8 @@ test('煎る、こする、なぞる', () => {
 });
 test('題名は言語ごとに、日本語だけ七草粥', () => { assert.equal(LANGS.ja.title, '七草粥'); for (const [l, s] of Object.entries(LANGS)) assert.ok(s.n1 && (l === 'ja' || s.title !== s.n1), l); });
 test('米でない粥には、米の言葉を使わない', () => { const g = Array(24).fill('fine'); assert.deepEqual(verdict(1, g, 'polenta', { over: 2, hold: 1 }).why, ['boiled']); assert.deepEqual(verdict(1, g, 'uji', { over: 0, hold: 0 }).why, ['weak']); });
+test('野原：七草が必ずそろい、草どうしは重ならない', () => {
+  for (let n = 0; n < 200; n++) { const P = meadow(); for (let k = 0; k < 7; k++) assert.ok(P.some(p => p.kind === k)); for (const a of P) for (const b of P) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > .7); }
+  assert.equal(judgePull(.1, .3), 'hold'); assert.equal(judgePull(.2, .3), 'free'); assert.equal(judgePull(.2, 3), 'slip');
+});
+test('草を摘む遊びには、どの言語にも注意がある', () => { for (const [l, s] of Object.entries(LANGS)) assert.ok(s.wild && s.b15, l); });
