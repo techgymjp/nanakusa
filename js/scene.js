@@ -323,7 +323,7 @@ gl_FragColor=vec4(c*light,1.);
     S.inBowl = seen.filter(p => p.k); 
   }
 
-  const cA = col('#fff'), cB = new T.Color(.85, .24, .3), eA = col('#000'), eB = new T.Color(.15, .075, .015), sA = col('#2c4468'), sB = col('#ffd9a0'), lA = col('#a9b6cc'), lB = col('#fff6e6'), wA = col('#40485a'), wB = col('#a58a70'), hA = col('#5f7596'), hB = col('#eef0ee');
+  const cA = col('#fff'), cB = new T.Color(.72, .32, .33), eA = col('#000'), eB = new T.Color(.15, .075, .015), sA = col('#2c4468'), sB = col('#ffd9a0'), lA = col('#a9b6cc'), lB = col('#fff6e6'), wA = col('#40485a'), wB = col('#a58a70'), hA = col('#5f7596'), hB = col('#eef0ee');
   function update(dt, beatPhase) {
     S.time += dt; const t = S.time;
     S.dawn += (S.tDawn - S.dawn) * Math.min(1, dt * .9); const d = S.dawn;
