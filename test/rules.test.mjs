@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CFG, FIRE } from '../js/config.js';
-import { judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
+import { judgeStir, judgeLump, judge, nearest, calibrate, brown, verdict, timeline, stepFoam, daily } from '../js/rules.js';
 import { LANGS, KEYS } from '../tools/i18n.mjs';
 
-test('刻み：0.08以内は細かい、0.15超は大きい', () => {
-  assert.equal(judge(0.08), 'fine'); assert.equal(judge(-0.08), 'fine');
-  assert.equal(judge(0.09), 'mid'); assert.equal(judge(0.15), 'mid'); assert.equal(judge(-0.151), 'bad');
+test('刻み：0.064以内は細かい、0.12超は大きい', () => {
+  assert.equal(judge(0.064), 'fine'); assert.equal(judge(-0.064), 'fine');
+  assert.equal(judge(0.07), 'mid'); assert.equal(judge(0.12), 'mid'); assert.equal(judge(-0.121), 'bad');
 });
-test('拍数は30秒で50、七草の拍数と一致', () => {
-  assert.equal(CFG.beats, CFG.bpm / 60 * 30);
-  assert.equal(CFG.slices.reduce((a, b) => a + b), CFG.beats);
+test('刻みは全部で50回。たたく数は切れはしの数と一致し、型は区切りに収まる', () => {
+  assert.equal(CFG.slices.reduce((a, b) => a + b), 50);
+  CFG.chops.forEach((c, k) => { assert.equal(c.length, CFG.slices[k]); assert.ok(c.at(-1) < CFG.slices[k]); });
 });
 test('一番近い拍', () => {
   const r = nearest(10 + 0.6 * 3 - 0.05, 10, 0.6);
@@ -39,8 +39,8 @@ test('20言語に全部の文がそろう', () => {
   assert.equal(LANGS.ja.fail, '今年も、草の味がします');
 });
 
-test('流れ：3つの粥とも火加減が3回、拍が重ならない', () => {
-  for (const r of ['nana', 'azuki', 'bubur']) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
+test('流れ：6つの粥とも火加減が3回、拍が重ならない', () => {
+  for (const r of ['nana', 'azuki', 'bubur', 'congee', 'caldo', 'oats']) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
     T.notes.forEach((n, i) => { const s = T.sections.find(q => n.b >= q.from && n.b < q.from + q.len); assert.notEqual(s.type, 'fire'); assert.ok(n.b + (n.dur || 0) <= s.from + s.len); if (i) assert.ok(n.b >= T.notes[i - 1].b + (T.notes[i - 1].dur || .5)); }); }
   assert.equal(timeline('nana').notes.length, 50);
 });
@@ -55,5 +55,10 @@ test('米：あふれは1回で惜しい、2回で失敗', () => {
 test('今日の一杯：同じ日は同じ、1月7日は七草粥', () => {
   const a = daily(new Date('2027-03-04T01:00:00Z')), b = daily(new Date('2027-03-04T23:00:00Z')); assert.deepEqual(a, b); assert.deepEqual([...a.order].sort(), [0, 1, 2, 3, 4, 5, 6]);
   assert.equal(daily(new Date('2028-01-07T05:00:00Z')).recipe, 'nana');
-  assert.equal(new Set([1, 2, 3].map(d => daily(new Date(`2027-02-0${d}T00:00:00Z`)).recipe)).size, 3);
+  assert.equal(new Set([1, 2, 3, 4, 5, 6].map(d => daily(new Date(`2027-02-0${d}T00:00:00Z`)).recipe)).size, 6);
+});
+test('混ぜ具合と、だま', () => {
+  assert.equal(judgeStir(1), 'fine'); assert.equal(judgeStir(.4), 'mid'); assert.equal(judgeStir(0), 'bad'); assert.equal(judgeStir(3), 'bad'); assert.equal(judgeStir(-1), 'bad');
+  assert.equal(judgeLump(1), 'fine'); assert.equal(judgeLump(1.5), 'mid'); assert.equal(judgeLump(2.5), 'bad');
+  const g = Array(24).fill('fine'); assert.equal(verdict(3, g, 'congee').rank, 'best'); assert.equal(verdict(1, g, 'caldo').why[0], 'paleG'); assert.equal(verdict(5, g, 'caldo').rank, 'best'); assert.equal(verdict(11, g, 'oats').why[0], 'stiff');
 });

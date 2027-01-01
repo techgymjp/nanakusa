@@ -1,11 +1,20 @@
 // 調整する数字は、すべてここに置く。単位は秒。
 export const CFG = {
-  bpm: 100,
-  beats: 50,               // 七草をたたく数。1分100拍 × 30秒
-  slices: [7, 7, 7, 7, 7, 7, 8], // 七草それぞれの拍数（合計50）
+  bpm: 120,
+  // 七草の刻み方（拍の位置）。トトトン・トトトンと、間のある型。前から順に1種ずつ
+  chops: [
+    [0, .5, 1, 2, 2.5, 3, 5],   // トトトン トトトン ・トン
+    [0, .5, 1, 2, 2.5, 3, 5],
+    [0, .5, 1, 3, 4, 4.5, 5],   // トトトン ・トン トトトン
+    [0, 1, 1.5, 2, 4, 4.5, 5],  // トン トトトン ・トトトン
+    [0, .5, 1, 2, 4, 4.5, 5],   // トトトン トン ・トトトン
+    [0, .5, 1, 1.5, 2, 4, 5],   // トトトトン ・トン トン
+    [0, .5, 1, 2, 2.5, 3, 6, 7], // トトトン トトトン ・・トン トン
+  ],
+  slices: [7, 7, 7, 7, 7, 7, 8], // 七草それぞれの拍数。たたく数も同じ（合計50）
 
-  fine: 0.08,              // ずれがこれ以内なら細かくなる
-  coarse: 0.15,            // これを超えると大きな切れはしが残る
+  fine: 0.064,             // ずれがこれ以内なら細かくなる
+  coarse: 0.12,            // これを超えると大きな切れはしが残る
 
   calTaps: 4,              // 最初に合わせてもらう回数
   calSpread: 0.16,         // 4回のばらつきがこれ以内なら決定
@@ -31,7 +40,7 @@ export const FIRE = {
   start: 0.3, heat: 0.8,   // 始まりの泡の高さと、火の強さ
   rise: 0.95,              // 泡の上がりやすさ
   balance: 0.45,           // 泡が止まる火の強さ
-  gust: 0.13,              // 風で、つり合いがゆれる大きさ
+  gust: 0.195,              // 風で、つり合いがゆれる大きさ
   band: 0.72,              // ここから1までが「ふち」
   over: 0.22,              // あふれてから火が消えるまで
   good: 0.42,              // ふちにいた割合の平均がこれ以上なら、米が開く
@@ -42,7 +51,14 @@ export const RECIPES = {
   nana: { spread: 1.0, softAt: 2, greenUntil: 6, fade: 12, fresh: '#9dcc5c', old: '#a07c4a' },
   azuki: { spread: 2.6, softAt: 4, greenUntil: 9, fade: 11, fresh: '#c9685a', old: '#6b3d38' },
   bubur: { spread: 1, softAt: 0, greenUntil: 6, fade: 8, fresh: '#ffffff', old: '#ffffff' },
+  congee: { spread: 1, softAt: 0, greenUntil: 6, fade: 9, fresh: '#ffffff', old: '#d9c59a' },
+  caldo: { spread: 2.2, softAt: 3, greenUntil: 8, fade: 11, fresh: '#f0c23e', old: '#a8833c' },
+  oats: { spread: 1, softAt: 0, greenUntil: 4.5, fade: 7, fresh: '#ffffff', old: '#b3966a' },
 };
 
-// 3段階の難しさ。window は拍の判定の広さ、gust は火のゆれの倍率
-export const LEVELS = [{ bpm: 84, window: 1.4, gust: .6 }, { bpm: 100, window: 1, gust: 1 }, { bpm: 120, window: .8, gust: 1.5 }];
+// 広東の粥：4拍で1周。2拍ごとに、進んだ角度が目標の何倍かで見る
+export const STIR = { fine: [0.6, 1.6], mid: [0.3, 2.3] };
+// オートミール：だまが出てからつぶすまで（拍）
+export const LUMP = { fine: 1.25, mid: 1.75, life: 2.2, reach: 0.34 };
+// アロス・カルド：払ったとみなす指の動き（画面の点）と、判定の広さ
+export const TOSS = { px: 20, window: 1.4 };

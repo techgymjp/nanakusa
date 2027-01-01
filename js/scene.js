@@ -58,7 +58,7 @@ function herb(kind, n, mat) {
   if (kind === 6) { root(-.3, X0, x => x > .88 ? .23 * Math.sqrt(Math.max(.01, (X0 - x) / .3)) : lerp(.27, .23, (x + .3) / 1.18), x => x < .15 ? '#dcebb8' : '#fffdf6'); for (let i = 0; i < 11; i++) { const a = (i - 5) * .1; leaf(6, -.2, a * .25, a * 1.1, rr(.95, 1.12), rr(.4, .5), .18 + R() * .16, .1, .3); } }
   return S.map(b => { const m = b.mesh(mat); m.castShadow = m.receiveShadow = true; return m; });
 }
-const TINT = ['#79b845', '#6da63f', '#b4c795', '#86c552', '#77b64b', '#65a93b', '#5a9c38'];
+const TINT = ['#6fb23a', '#5f9c33', '#aec08c', '#7cbf45', '#6bad3f', '#579c2e', '#4c8f2c'];
 const isRoot = (k, i, n) => k === 5 ? (i + .5) / n < .42 : k === 6 ? (i + .5) / n < .62 : false;
 
 const POT = { y: 1.46, z: -1.9, r: 1.22 }, BOWL = { y: .56, z: 2 }, MAP = 128;
@@ -87,6 +87,7 @@ export async function createScene(canvas, phone) {
   // 台所
   const counter = add(new T.PlaneGeometry(32, 12), Std({ map: tb, normalMap: tbn, roughnessMap: tbr, color: tb ? '#d9c7b4' : '#4a2c18', roughness: .85, envMapIntensity: .7 }), 0, 0, 1.2, scene, 2); counter.rotation.x = -Math.PI / 2;
   const wall = Std({ map: cl, normalMap: cln, color: '#e0d2bf', roughness: 1 }); add(new T.PlaneGeometry(36, 12), wall, 0, 5, -5, scene, 2);
+  const lamp = new T.PointLight('#ffd9ae', 9, 9, 1.5); lamp.position.set(2.5, 4.2, -3.5); scene.add(lamp); const lamp2 = lamp.clone(); lamp2.position.x = -2.9; lamp2.intensity = 5; scene.add(lamp2); // 土壁を照らす、行灯の明かり
   const beam = Std({ map: tb, color: '#7a6350', roughness: .7 });
   const skyMat = new T.MeshBasicMaterial({ map: K.outside(), color: '#2c4468', toneMapped: false }); add(new T.PlaneGeometry(4.2, 3.1), skyMat, 0, 4.5, -4.96, scene, 0);
   for (const [x, w] of [[-2.15, .2], [-.72, .07], [.72, .07], [2.15, .2]]) add(new T.BoxGeometry(w, 3.3, .2), beam, x, 4.5, -4.88, scene, 2); for (const [y, h] of [[-1.6, .22], [0, .07], [1.6, .2]]) add(new T.BoxGeometry(4.5, h, .22), beam, 0, 4.5 + y, -4.87, scene, 2); add(new T.BoxGeometry(5, .12, .5), beam, 0, 2.82, -4.75, scene, 2);
@@ -97,7 +98,7 @@ export async function createScene(canvas, phone) {
 
   // かまど
   const mud = K.clay(256, '#8d7156', '#6c523c', 2); for (const t of Object.values(mud)) t.repeat.set(.55, .55);
-  const stoveM = Std({ map: mud.map, normalMap: mud.normal, roughness: .95 }), soot = new T.MeshBasicMaterial({ color: '#120905' });
+  const soil = t => { const q = t.clone(); q.repeat.set(.3, .3); q.needsUpdate = true; return q; }, stoveM = Std({ map: cl ? soil(cl) : mud.map, normalMap: cln ? soil(cln) : mud.normal, normalScale: V2(1.6, 1.6), color: cl ? '#cfab88' : '#fff', roughness: 1 }), soot = new T.MeshBasicMaterial({ color: '#120905' });
   { const s = new T.Shape(); s.moveTo(-1.95, 0); s.lineTo(-1.95, .68); s.quadraticCurveTo(-1.95, .78, -1.85, .78); s.lineTo(1.85, .78); s.quadraticCurveTo(1.95, .78, 1.95, .68); s.lineTo(1.95, 0); s.lineTo(.7, 0); s.lineTo(.7, .2); s.quadraticCurveTo(.68, .6, 0, .62); s.quadraticCurveTo(-.68, .6, -.7, .2); s.lineTo(-.7, 0);
     add(new T.ExtrudeGeometry(s, { depth: 3.3, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2, curveSegments: 10 }), stoveM, 0, 0, -3.6); add(new T.PlaneGeometry(1.5, .7), soot, 0, .32, -.95, scene, 0); shade(5, 4.4, 0, -1.7); }
   const logM = Std({ map: tb, color: '#c79c74', roughness: .95 }), log = new T.Group(); scene.add(log);
@@ -113,22 +114,23 @@ export async function createScene(canvas, phone) {
 
   // 粥：草の1枚1枚から色がにじむ。届く時刻は前もって計算した絵から読む
   const A = K.rice(phone ? 768 : 1024, 1), B = K.rice(phone ? 768 : 1024, 0), mapData = new Uint8Array(MAP * MAP * 4), dye = new T.DataTexture(mapData, MAP, MAP); dye.minFilter = dye.magFilter = T.LinearFilter;
-  const U = { riceB: { value: B.map }, normB: { value: B.normal }, open: { value: .4 }, dye: { value: dye }, t: { value: -1 }, age: { value: 0 }, gain: { value: 1 }, fresh: { value: col('#fff') }, old: { value: col('#fff') } };
+  const U = { riceB: { value: B.map }, normB: { value: B.normal }, open: { value: .4 }, dye: { value: dye }, t: { value: -1 }, age: { value: 0 }, gain: { value: 1 }, smoothV: { value: 1 }, fresh: { value: col('#fff') }, old: { value: col('#fff') } };
   const soup = Std({ map: A.map, normalMap: A.normal, roughness: .36, envMapIntensity: .7, normalScale: V2(.85, .85) });
   soup.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.fragmentShader = 'uniform sampler2D riceB,normB,dye;uniform float open,t,age,gain;uniform vec3 fresh,old;\n' + s.fragmentShader
-      .replace('#include <map_fragment>', `vec3 rc=mix(texture2D(riceB,vMapUv).rgb,texture2D(map,vMapUv).rgb,open);vec4 dm=texture2D(dye,vMapUv);
+    s.fragmentShader = 'uniform sampler2D riceB,normB,dye;uniform float open,t,age,gain,smoothV;uniform vec3 fresh,old;\n' + s.fragmentShader
+      .replace('#include <map_fragment>', `vec4 rq=mix(texture2D(riceB,vMapUv),texture2D(map,vMapUv),open);vec3 rc=rq.rgb*mix(vec3(.93,.895,.82),vec3(1.),smoothstep(.2,.75,rq.a));float wet=1.-smoothstep(.28,.5,rq.a);vec4 dm=texture2D(dye,vMapUv);
 float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);diffuseColor.rgb*=rc*mix(vec3(1.),dc,min(dg,1.));float fr=exp(-abs(t-ar-.1)*12.)*step(0.,t)*dm.g;`)
       .replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz', 'mix(texture2D(normB,vNormalMapUv).xyz,texture2D(normalMap,vNormalMapUv).xyz,open)'))
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.07,.063,.05)+fresh*fr*.5;');
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness*1.25,roughness*.42,wet*smoothV);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.05,.044,.034),vec3(.13,.112,.08),wet)+fresh*fr*.5;');
   };
   const disc = (r, zoom, m = soup) => { const g = new T.CircleGeometry(r, seg), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) - .5) * zoom + .5, (u.getY(i) - .5) * zoom + .5); const o = new T.Mesh(g, m); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; return o; };
   const potSoup = disc(1.35, 1); potSoup.position.set(0, POT.y - .03, POT.z); scene.add(potSoup);
   const fm = K.foam(512), foamM = Std({ map: fm.map, normalMap: fm.normal, roughness: .3, normalScale: V2(.5, .5), emissive: '#2b2620', transparent: true, opacity: 0 }); const foam = add(new T.SphereGeometry(1.44, seg, 10, 0, TAU, 0, .62), foamM, 0, 0, POT.z, scene, 2);
   { const u = foam.geometry.attributes, p = u.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)) / (1.44 * Math.sin(.62)); p.setY(i, (1 - r ** 3) * .09); p.setX(i, p.getX(i) / Math.sin(.62)); p.setZ(i, p.getZ(i) / Math.sin(.62)); u.uv.setXY(i, p.getX(i) / 2.9 + .5, p.getZ(i) / 2.9 + .5); } foam.geometry.computeVertexNormals(); }
   const drips = Array.from({ length: 9 }, (_, i) => { const a = .35 + i * .3, m = add(new T.SphereGeometry(.12, 12, 8), foamM, Math.cos(a) * 1.5, 0, POT.z + Math.sin(a) * 1.5, scene, 1); m.userData = { l: rr(.35, .8), a }; m.visible = false; return m; });
-  const bubM = Std({ color: '#fffaf0', transparent: true, opacity: .45, roughness: .04, envMapIntensity: 1.6 }), bubbles = Array.from({ length: phone ? 8 : 14 }, () => { const m = add(new T.SphereGeometry(.08, 14, 7, 0, TAU, 0, 1.5), bubM, 0, -5, 0, scene, 0); m.userData = { p: R() }; return m; });
+  const bubM = Std({ color: '#fffaf0', transparent: true, opacity: .45, roughness: .04, envMapIntensity: 1.6 }), bubbles = Array.from({ length: phone ? 8 : 14 }, () => { const m = add(new T.SphereGeometry(.08, 14, 7, 0, TAU, 0, 1.5), bubM, 0, -5, 0, scene, 0); m.userData = { p: .99 - R() * .01, s: 0 }; return m; });
 
   // まな板と菜切り包丁
   const table = new T.Group(); scene.add(table); shade(3.9, 2.7, .05, 1.9, table);
@@ -153,14 +155,14 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
   const pestle = new T.Group(); mortar.add(pestle); { const m = Std({ map: ok, color: '#d8b98d', roughness: .6 }); add(new T.CylinderGeometry(.1, .15, 1.9, 16), m, 0, .95, 0, pestle); add(new T.SphereGeometry(.15, 16, 10), m, 0, .02, 0, pestle); }
 
   // 切れはし・豆・具（まとめて描く）
-  const bit = (() => { const n = 7, o = [], uv = [], pt = []; for (let i = 0; i < n; i++) { const a = (i + [0, .25, -.2, .1, .3, -.15, .2][i]) / n * TAU, r = .5 * [1.05, .72, .98, .62, 1.1, .8, .7][i]; pt.push([Math.cos(a) * r * 1.1, Math.sin(a) * .07 + Math.cos(a * 2) * .06, Math.sin(a) * r * .82]); } for (let i = 0; i < n; i++) for (const q of [[0, .05, 0], pt[(i + 1) % n], pt[i]]) { o.push(...q); uv.push(q[0] * .8 + .5, q[2] * .8 + .5); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(o), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.computeVertexNormals(); return g; })();
+  const bit = (() => { const g = new T.PlaneGeometry(1.15, 1, 3, 2); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .16 * x * x * 1.4 - .1 * z * z + Math.sin(x * 5 + z * 4) * .035); } g.computeVertexNormals(); return g; })(); // 反りのある小さな葉
   const stick = new T.CylinderGeometry(.5, .44, 1, 9); stick.rotateZ(Math.PI / 2); const chip = new T.CylinderGeometry(.5, .5, .3, 16, 1, false, 0, Math.PI), ball = new T.SphereGeometry(.5, 12, 9);
-  const bt = K.bitTex(), bitMat = Std({ map: bt, side: T.DoubleSide, roughness: .5, envMapIntensity: .7 }), stickMat = Std({ roughness: .5 }), chipMat = Std({ transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ roughness: .3 });
-  const MATS = [bitMat, stickMat, chipMat, ballMat], inst = [[bit, bitMat, 300], [stick, stickMat, 170], [chip, chipMat, 150], [ball, ballMat, 260]].map(([g, m, n]) => { const o = new T.InstancedMesh(g, m, n); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.setColorAt(0, col('#fff')); scene.add(o); return o; });
+  const bt = K.bitTex(), bitMat = Std({ map: bt, side: T.DoubleSide, alphaTest: .4, roughness: .42, envMapIntensity: .8 }), stickMat = Std({ roughness: .5 }), chipMat = Std({ transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ roughness: .3 });
+  const MATS = [bitMat, stickMat, chipMat, ballMat], inst = [[bit, bitMat, 300], [stick, stickMat, 170], [chip, chipMat, 150], [ball, ballMat, 260]].map(([g, m, n]) => { const o = new T.InstancedMesh(g, m, n); o.instanceMatrix.array.fill(0); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.setColorAt(0, col('#fff')); scene.add(o); return o; });
   let pieces = [], busy = false; const D = new T.Object3D(); D.rotation.order = 'YXZ';
   const draw = (p, x, y, z, k = p.k) => { D.position.set(x, y, z); D.rotation.set(p.rx, p.ry, p.rz); D.scale.set(p.sx * k, p.sy * k, p.sz * k); D.updateMatrix(); inst[p.m].setMatrixAt(p.i, D.matrix); inst[p.m].instanceMatrix.needsUpdate = true; };
   const put = p => draw(p, p.x, p.y, p.z), tintOf = (p, c, j = .16) => { inst[p.m].setColorAt(p.i, col(c).multiplyScalar(rr(1 - j, 1 + j))); inst[p.m].instanceColor.needsUpdate = true; };
-  function piece(m, cut, size, color, o) { const I = inst[m]; if (I.count >= I.instanceMatrix.count) return; const p = { m, i: I.count++, cut, size, k: 1, x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: R() * TAU, sx: size, sy: size, sz: size, ...o }; tintOf(p, color); pieces.push(p); return p; }
+  function piece(m, cut, size, color, o) { const I = inst[m]; if (I.count >= I.instanceMatrix.count) return; const p = { m, i: I.count++, cut, size, k: 1, x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: R() * TAU, sx: size * (m ? 1 : rr(.8, 1.35)), sy: size, sz: size * (m ? 1 : rr(.55, 1.05)), ...o }; tintOf(p, color); pieces.push(p); return p; }
 
   // 椀、しゃもじ、餅、えびせん
   const bowl = new T.Group(); scene.add(bowl); shade(2.9, 2.7, .05, .1, bowl);
@@ -170,6 +172,13 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
   const mochi = add(new T.SphereGeometry(.24, 24, 14), Std({ color: '#fffdf6', roughness: .5 }), .12, BOWL.y + .01, -.08, bowl); mochi.scale.set(1.05, .42, .9);
   const krupuk = new T.Group(), krM = Std({ color: '#f3c98f', normalMap: fm.normal, normalScale: V2(.4, .4), emissive: '#3a2410', roughness: .55, side: T.DoubleSide }); bowl.add(krupuk);
   for (let i = 0; i < 3; i++) { const g = new T.CircleGeometry(.25, 22), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), a = Math.atan2(y, x), q = 1 + .09 * Math.sin(a * 5 + i * 2); p.setXYZ(j, x * q, y * q, Math.sin(x * 9 + i) * .05 + Math.cos(y * 8) * .05); } g.computeVertexNormals(); const m = add(g, krM, 0, 0, 0, krupuk); m.userData.i = i; }
+  const egg = new T.Group(); bowl.add(egg); { const w = add(new T.SphereGeometry(.24, 24, 14), Std({ color: '#fffdf8', roughness: .35 }), 0, 0, 0, egg); w.scale.set(1.2, .5, .92); const y = add(new T.SphereGeometry(.125, 20, 10), Std({ color: '#f2a91e', roughness: .5, emissive: '#3a1c00' }), .03, .085, 0, egg); y.scale.y = .45; egg.position.set(.2, BOWL.y + .03, .12); egg.rotation.y = .5; }
+  // 鉄のフライパン（アロス・カルド）
+  const pan = new T.Group(); table.add(pan); pan.position.z = 1.95; { const r = K.clay(256, '#2b2a2a', '#1a1919', .6); for (const q of Object.values(r)) q.repeat.set(4, 1); const iron = Std({ map: r.map, normalMap: r.normal, normalScale: V2(.5, .5), roughness: .42, metalness: .55, side: T.DoubleSide, envMapIntensity: 1.3 });
+    lathe([[.001, .05], [.6, .05], [1.02, .07], [1.18, .2], [1.34, .42], [1.37, .44], [1.35, .4], [1.16, .12], [.9, .01], [.001, .01]], iron, 0, 0, 0, pan); const h = add(new T.BoxGeometry(1.5, .06, .2), iron, 1.05, .5, 1.2, pan); h.rotation.set(0, -.85, .12, 'YXZ'); shade(3.5, 3.3, 0, 0, pan); }
+  // 混ぜるへらと、追いかける光
+  const spoon = new T.Group(); scene.add(spoon); { const w = Std({ map: ok, color: '#d9b483', roughness: .6 }); const b = add(new T.SphereGeometry(.2, 20, 12), w, 0, .1, 0, spoon); b.scale.set(.95, 1.5, .25); add(new T.CylinderGeometry(.045, .06, 3.2, 12), w, 0, 1.75, 0, spoon); spoon.rotation.set(.95, 0, -.5, 'YXZ'); }
+  const mark = add(new T.TorusGeometry(.2, .03, 8, 36), new T.MeshBasicMaterial({ color: '#ffb52e', transparent: true, opacity: .95, toneMapped: false }), 0, 0, 0, scene, 0); mark.rotation.x = Math.PI / 2;
   const ladle = new T.Group(); scene.add(ladle); { const w = Std({ map: ok, color: '#dcb98a', roughness: .6, side: T.DoubleSide }); add(new T.SphereGeometry(.34, 20, 10, 0, TAU, 1.57, 1.57), w, 0, 0, 0, ladle).scale.y = .75; const h = add(new T.CylinderGeometry(.035, .05, 1.9, 10), w, .88, .5, 0, ladle); h.rotation.z = -1.05; const q = disc(.325, .28); q.position.y = -.02; ladle.add(q); }
   const ring = add(new T.TorusGeometry(.27, .012, 6, 40), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .8 }), 0, 0, 0, bowl, 0); ring.rotation.x = Math.PI / 2;
 
@@ -177,7 +186,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
 
   // ---- 状態 ----
   const S = { mode: 'title', recipe: 'nana', dawn: 0, tDawn: 0, time: 0, h: -1, cut: 0, slide: 1, chop: 9, kx: X0, drag: 0, soak: -1, serveT: -1, frozen: 0, camT: 1, heat: .3, foam: 0, lit: 1, hold: false, open: .4, tOpen: .4 };
-  const VIEW = { title: [[0, 3.5, 9.8], [0, 2.3, -1]], play: [[0, 8.9, 6.5], [0, .35, .12]], fire: [[0, 5.9, 5], [0, .95, -1.05]], bowl: [[0, 6.3, 3.35], [0, .5, 2.86]], top: [[0, 5.9, 4.3], [0, .5, 2.1]] };
+  const VIEW = { title: [[0, 3.5, 9.8], [0, 2.3, -1]], play: [[0, 8.9, 6.5], [0, .35, .12]], fire: [[0, 5.9, 5], [0, .95, -1.05]], bowl: [[0, 6.3, 3.35], [0, .5, 2.86]], top: [[0, 5.9, 4.3], [0, .5, 2.1]], stir: [[0, 8.2, 2.5], [0, 1.1, -1.15]] };
   const cp = new T.Vector3(...VIEW.title[0]), ctg = new T.Vector3(...VIEW.title[1]);
   function view(name, sec = 1.1) { S.view = name; S.camT = 0; S.camS = sec; S.from = [cp.clone(), ctg.clone()]; S.to = VIEW[name].map(v => new T.Vector3(...v)); }
   view('title', .01);
@@ -187,13 +196,28 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
 
   function reset(recipe = S.recipe, order = [0, 1, 2, 3, 4, 5, 6]) {
     S.recipe = recipe; pieces = []; inst.forEach(I => I.count = 0); makeHerbs(order); S.order = order;
-    Object.assign(S, { h: -1, cut: 0, slide: 1, chop: 9, kx: X0 + .25, drag: 0, soak: -1, serveT: -1, dawn: 0, tDawn: 0, heat: .3, foam: 0, lit: 1, hold: false, open: .35, tOpen: .35, filled: false, inBowl: [], pasteK: .15, tPaste: .15, grindA: 0, kr: 0, sector: -1 });
+    Object.assign(S, { h: -1, cut: 0, slide: 1, chop: 9, kx: X0 + .25, drag: 0, soak: -1, serveT: -1, dawn: 0, tDawn: 0, heat: .3, foam: 0, lit: 1, hold: false, open: .35, tOpen: .35, filled: false, inBowl: [], pasteK: .15, tPaste: .15, grindA: 0, tip: 0, melt: 0, tMelt: 0, grades: [], stirring: false, spin: 0, mark: null, sx: .5, sz: .2, kr: 0, sector: -1 });
     const c = RECIPES[recipe]; U.fresh.value.set(c.fresh); U.old.value.set(c.old); U.t.value = -1; U.age.value = 0;
-    table.visible = true; table.position.z = 0; bowl.visible = ladle.visible = bowlSoup.visible = mochi.visible = krupuk.visible = ring.visible = false; busy = false; bowl.position.set(0, 0, 5.4);
-    board.visible = recipe === 'nana'; shu.color.set(recipe === 'bubur' ? '#1f5a62' : '#9c1a0c'); shuIn.color.set(recipe === 'bubur' ? '#cfdcd6' : '#8f180a'); mortar.visible = recipe === 'azuki'; if (recipe === 'bubur') table.visible = false;
+    table.visible = true; table.position.z = 0; bowl.visible = ladle.visible = bowlSoup.visible = mochi.visible = krupuk.visible = egg.visible = spoon.visible = mark.visible = ring.visible = false; busy = false; bowl.position.set(0, 0, 5.4);
+    board.visible = recipe === 'nana'; { const [a, b] = { bubur: ['#1f5a62', '#cfdcd6'], congee: ['#23407f', '#b9cbe2'], caldo: ['#4a2c18', '#8a5a34'], oats: ['#3e4d58', '#8b989c'] }[recipe] || ['#9c1a0c', '#8f180a']; shu.color.set(a); shuIn.color.set(b); } mortar.visible = recipe === 'azuki'; pan.visible = recipe === 'caldo'; if (['bubur', 'congee', 'oats'].includes(recipe)) table.visible = false; soup.color.set(recipe === 'oats' ? '#dcc294' : recipe === 'caldo' ? '#fff3d6' : '#ffffff');
     MATS.forEach(m => { m.color.set('#fff'); m.emissive.set('#000'); }); chipMat.opacity = 1;
     if (recipe === 'azuki') for (let i = 0; i < 150; i++) { const a = R() * TAU, r = Math.sqrt(R()) * .62, p = piece(3, -1, rr(.13, .155), i % 5 ? '#7b1f1c' : '#93312a', { sz: .115, sy: .115 }); Object.assign(p, { x: Math.cos(a) * r, z: 1.9 + Math.sin(a) * r, y: MY + .03 + r * r * .28 + R() * .12 }); put(p); }
   }
+  // アロス・カルド：ショウガ、にんにくと玉ねぎ、鶏肉、米の順に入れる
+  const ADD = [[1, 26, .2, '#e8cf6a', .2], [0, 26, .15, '#f0e3c2', .9], [2, 20, .2, '#ecc9a4', 1], [1, 60, .085, '#fbf6e8', .42]];
+  function ingredient(k) { const [m, n, s, c, th] = ADD[k]; for (let i = 0; i < n; i++) { const p = piece(m, k * 9 + i % 9, s * rr(.85, 1.15), c, { grade: 'fine', k0: k }); if (!p) return; p.sy *= th; if (m === 1) p.sz *= th; const a = R() * TAU, r = Math.sqrt(R()) * .95; Object.assign(p, { x: Math.cos(a) * r, z: 1.95 + Math.sin(a) * r, y: 2 }); p.a = { t: 0, d: R() * .15, T: .25, x0: p.x, y0: 1.8, z0: p.z, x1: p.x, y1: .1 + R() * .06, z1: p.z, h: 0, rx: rr(-.3, .3), rz: rr(-.3, .3) }; } busy = true; }
+  function toss(grade, n, id) {
+    S.tip = -n.dir * (grade === 'bad' ? .5 : 1); const gold = { fine: 1, mid: .5, bad: 0 }[grade];
+    for (const p of pieces) { const x = clamp(p.x + n.dir * rr(.15, .55), -.95, .95), q = Math.sqrt(Math.max(0, .92 - x * x)), z = 1.95 + clamp(p.z - 1.95 + rr(-.3, .3), -q, q); p.a = { t: 0, d: R() * .05, T: rr(.26, .36), x0: p.x, y0: p.y, z0: p.z, x1: x, y1: .1 + R() * .08, z1: z, h: grade === 'bad' ? .1 : rr(.25, .75), rx: rr(-.35, .35), rz: rr(-.35, .35) };
+      if (R() < .1) { if (grade === 'bad') { tintOf(p, '#4a2c16'); p.grade = 'bad'; } else if (gold && p.grade !== 'bad' && R() < gold) tintOf(p, ['#dba83c', '#dcae5c', '#d29a58', '#f4e3b4'][p.k0]); } } busy = true;
+  }
+  // オートミール：だま
+  function lump(i, n) { const p = piece(3, i, .27, '#cfae78', { grade: 'fine' }); if (!p) return; Object.assign(p, { x: n.x, z: POT.z + n.z, y: POT.y, sy: .2, born: S.time }); put(p); }
+  const UP = new T.Vector3(), RAY = new T.Vector3();
+  /** 指の位置 → 粥の面の上の場所 */
+  function potPoint(px, py) { UP.set(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(cam); RAY.copy(UP).sub(cam.position); const k = (POT.y - cam.position.y) / RAY.y; return [cam.position.x + RAY.x * k, cam.position.z + RAY.z * k - POT.z]; }
+  function spoonTo(x, z) { const r = Math.hypot(x, z), q = r > 1.02 ? 1.02 / r : 1; S.sx = x * q; S.sz = z * q; }
+
   function showHerb(h) { S.h = h; S.cut = 0; S.slide = 0; herbs.forEach((g, i) => g.visible = i === h); }
 
   /** 1拍ぶんの結果を絵にする。grade: fine / mid / bad */
@@ -204,7 +228,10 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
       const mine = pieces.filter(p => p.cut < 0), q = Math.ceil(150 / S.total), sc = { fine: .36, mid: .66, bad: 1 }[grade];
       mine.slice(0, q).forEach(p => { p.cut = id; if (grade !== 'bad') { const j = sc * rr(.8, 1.2); p.size *= j; p.sx *= j * 1.2; p.sz *= j; p.sy *= j * .6; tintOf(p, '#5d1a17'); p.y = Math.max(MY + .02, p.y - .05); put(p); } p.grade = grade; }); S.tPaste = Math.min(1, S.tPaste + { fine: 1, mid: .55, bad: .1 }[grade] / S.total * .9); return;
     }
-    topping(grade, n, id);
+    if (S.recipe === 'bubur') return topping(grade, n, id);
+    S.grades.push(grade); S.tMelt = Math.min(1, S.tMelt + { fine: 1.15, mid: .6, bad: 0 }[grade] / S.total);
+    if (S.recipe === 'caldo') return toss(grade, n, id);
+    if (S.recipe === 'oats') { const p = pieces.find(q => q.cut === id); if (!p) return; if (grade === 'bad') { p.grade = 'bad'; tintOf(p, '#a8834e'); } else p.gone = .001; }
   }
   function cut(grade, n, id) {
     const h = S.h, c = CFG.slices[h], i = S.cut++, k = S.order[h]; if (i >= c || h < 0) return; herbs.get(h).children[i].visible = false;
@@ -230,7 +257,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
 
   /** にじみの地図。r=届く時刻(3秒で255) g=濃さ */
   function bakeMap(spread) {
-    const src = pieces.filter(p => p.m !== 2).filter((p, i, a) => i % Math.ceil(a.length / 90) === 0).map(p => [p.a.x1 / 1.35 * .5 + .5, .5 - (p.a.z1 - POT.z) / 1.35 * .5, p.a.d, .6 + p.size]), ph = [R() * 9, R() * 9, R() * 9], az = S.recipe === 'azuki';
+    const src = pieces.filter(p => p.m !== 2).filter((p, i, a) => i % Math.ceil(a.length / 90) === 0).map(p => [p.a.x1 / 1.35 * .5 + .5, .5 - (p.a.z1 - POT.z) / 1.35 * .5, p.a.d, .6 + p.size]), ph = [R() * 9, R() * 9, R() * 9], az = S.recipe !== 'nana';
     for (let y = 0; y < MAP; y++) for (let x = 0; x < MAP; x++) {
       const u = (x + .5) / MAP, v = (y + .5) / MAP, nz = Math.sin(u * 31 + ph[0] + Math.sin(v * 17) * 2) * Math.sin(v * 29 + ph[1] + Math.sin(u * 19) * 2) * .5 + Math.sin(u * 71 + v * 53 + ph[2]) * .22; let t = 9, g = 0;
       for (const s of src) { const d = Math.hypot(u - s[0], v - s[1]) * (1 + nz * .35), a = s[2] + d * 5.2 * spread; if (a < t) t = a; g += Math.exp(-d * d * 900) * s[3]; }
@@ -242,20 +269,35 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     pieces.forEach((p, i) => { const a = R() * TAU, r = Math.sqrt((i * .618 + .01) % 1) * (POT.r - .14 - (p.size > .4 ? .2 : 0)) * rr(.9, 1.03); p.z += back; p.a = { t: 0, d: R() * .3, T: .42, x0: p.x, y0: p.y, z0: p.z, x1: Math.cos(a) * r, y1: POT.y + .01, z1: POT.z + Math.sin(a) * r, h: rr(.7, 1.2), rx: rr(-.9, .9), rz: rr(-.9, .9), pour: true }; });
     bakeMap(RECIPES[S.recipe].spread); S.soak = -.42; busy = true; S.tDawn = 1;
   }
+  /** 混ぜ終えて、食べごろの時計を動かす */
+  function settle() { for (let i = 0; i < MAP * MAP * 4; i += 4) { mapData[i] = 0; mapData[i + 1] = 235; mapData[i + 3] = 255; } dye.needsUpdate = true; S.soak = 0; S.tDawn = 1; spoon.visible = false; }
+  // 仕上げにのせるもの [形, 数, 大きさ, 色, 厚み, 置き方]
+  const GARNISH = {
+    congee: [[0, 26, .075, '#5fa838', 1, .42], [1, 15, .2, '#ecd98c', .13, .22], [2, 6, .24, '#cf9747', .9, -.62]],
+    caldo: [[0, 20, .075, '#5fa838', 1, .75], [0, 22, .075, '#a5662a', .7, .7]],
+    oats: [[3, 11, .17, '#2c3566', 1, .3], [3, 6, .2, '#c02c3c', 1, -.5], [2, 7, .17, '#a8743e', .7, .8]],
+  };
+  function garnish(rec) { const out = []; let g = 0; for (const [m, n, s, c, th, sp] of GARNISH[rec]) { const ba = g++ * 2.3 + .6; for (let i = 0; i < n; i++) { const p = piece(m, 900, s * rr(.85, 1.15), c, { grade: 'fine' }); if (!p) break; p.sy *= th; if (m === 1) p.sz *= th; const a = R() * TAU, r = Math.sqrt(R()) * Math.abs(sp), near = sp < 0; Object.assign(p, { x: near ? Math.cos(ba + (i - n / 2) * .22) * .6 : Math.cos(a) * r, z: near ? Math.sin(ba + (i - n / 2) * .22) * .6 : Math.sin(a) * r, y: BOWL.y + (m === 3 ? .045 : .035) + R() * .03, rx: rr(-.35, .35), rz: rr(-.35, .35) }); out.push(p); } } return out; }
   const showBowl = () => { bowl.visible = true; S.mode = 'serve'; bowl.position.set(0, 0, 5.4); S.bowlIn = 0; S.serveT = -1; };
   function serve(t) { S.frozen = t; S.serveT = 0; S.drag0 = bowl.position.z; ladle.visible = true; S.filled = false; }
   function fill() {
-    S.filled = true; bowlSoup.visible = true; mochi.visible = S.recipe === 'azuki'; const by = new Map(), seen = [], isBig = p => p.grade === 'bad' && p.m !== 2 && p.size > .28;
+    S.filled = true; bowlSoup.visible = true; mochi.visible = S.recipe === 'azuki'; egg.visible = S.recipe === 'caldo';
+    if (S.recipe === 'congee' || S.recipe === 'oats') { // とけ残りやだまは、そのまま椀に入る
+      const bad = S.grades.filter(g => g === 'bad').length, oats = S.recipe === 'oats'; pieces = []; inst.forEach(I => I.count = 0);
+      const spread = (m, n, s, c, o) => { for (let i = 0; i < n; i++) { const a = R() * TAU, r = Math.sqrt(R()) * .76, p = piece(m, 800, s * rr(.85, 1.2), c, o(s)); if (p) Object.assign(p, { x: Math.cos(a) * r, z: Math.sin(a) * r, y: BOWL.y + .012, rx: rr(-.15, .15), rz: rr(-.15, .15) }); } };
+      if (oats) { spread(0, 90, .11, '#ead3a6', () => ({})); spread(3, Math.min(14, bad), .25, '#a8834e', s => ({ sy: s * .7 })); } else spread(1, Math.min(70, bad * 5), .1, '#fffdf2', s => ({ sy: s * .4, sz: s * .4 }));
+      garnish(S.recipe); S.inBowl = pieces.slice(); return; }
+    const by = new Map(), seen = [], isBig = p => p.grade === 'bad' && p.m !== 2 && p.size > .28;
     for (const p of pieces) { const n = by.get(p.cut) || 0, max = isBig(p) ? 3 : p.grade === 'mid' ? 2 : 3; if (n < max && !(p.m === 1 && !isBig(p) && p.cut % 2)) { by.set(p.cut, n + 1); seen.push(p); } else { p.k = 0; put(p); } }
     const big = seen.filter(isBig), cuts = [...new Set(big.map(p => p.cut))], step = Math.ceil(cuts.length / 12) || 1, hard = S.frozen < RECIPES[S.recipe].softAt && S.recipe === 'nana'; let j = 0;
     for (const p of seen) { const b = isBig(p), nth = cuts.indexOf(p.cut) / step; if (b && nth % 1) { p.k = 0; put(p); continue; }
       const a = b ? nth * 2.39996 : R() * TAU, r = b ? .52 : Math.sqrt((j * .618 + .01) % 1) * .77; j++;
       Object.assign(p, { k: b ? .95 : 1, x: Math.cos(a) * r, z: Math.sin(a) * r, y: BOWL.y + (b ? .1 : p.m === 3 ? .0 : .025), rx: hard ? rr(-1.1, 1.1) : rr(-.25, .25), rz: hard ? rr(-1.1, 1.1) : b ? .22 : rr(-.2, .2), ry: b ? -a : R() * TAU });
       if (p.tail) { p.x = Math.cos(a + p.tail * .3) * .74; p.z = Math.sin(a + p.tail * .3) * .74; p.y += .07; p.ry = -a - p.tail; } if (hard) p.y += .05; }
-    S.inBowl = seen.filter(p => p.k);
+    S.inBowl = seen.filter(p => p.k); if (S.recipe === 'caldo') S.inBowl.push(...garnish('caldo'));
   }
 
-  const C = (a, b) => [col(a), col(b)], cSky = C('#35507e', '#ffffff'), cWall = C('#75747c', '#e6d3bb'), cA = col('#fff'), cB = new T.Color(.72, .32, .33), eA = col('#000'), eB = new T.Color(.12, .06, .012);
+  const C = (a, b) => [col(a), col(b)], cSky = C('#35507e', '#ffffff'), cWall = C('#c9bfb4', '#f6e8d4'), cA = col('#fff'), cB = new T.Color(.72, .32, .33), eA = col('#000'), eB = new T.Color(.12, .06, .012);
   let tickN = 0;
   function update(dt, phase) {
     S.time += dt; const t = S.time; S.dawn += (S.tDawn - S.dawn) * Math.min(1, dt * .9); const d = S.dawn;
@@ -268,7 +310,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     log.position.set(lerp(-.42, .42, S.heat), 0, lerp(.38, -.1, S.heat));
     const f = S.foam; foam.visible = f > .03; foam.position.y = POT.y - .05 + Math.min(f, 1.12) * .25; const fs = lerp(.9, 1, clamp(f * 2)) * (f > 1 ? 1 + (f - 1) * .4 : 1); foam.scale.set(fs, 1 + Math.sin(t * 9) * .2 * f, fs); foamM.opacity = clamp(f * 2.2, 0, .97); foam.rotation.y = Math.sin(t * .8) * .05;
     for (const m of drips) { const o = clamp((f - 1) * 6) ; m.visible = o > .02; if (m.visible) { m.scale.set(1, o * m.userData.l * 4, .7); m.position.y = POT.y + .22 - o * m.userData.l * .4; } }
-    for (const m of bubbles) { const u = m.userData; u.p += dt * (.5 + ht * 1.2); if (u.p > 1) { u.p = 0; const a = R() * TAU, r = Math.sqrt(R()) * 1.12; u.s = rr(.5, 1.25); m.position.set(Math.cos(a) * r, 0, POT.z + Math.sin(a) * r); } m.position.y = (f > .1 ? foam.position.y + .05 : POT.y - .03); m.scale.setScalar((u.p < .88 ? ease(u.p / .88) : 0) * (u.s || 1) + .001); }
+    for (const m of bubbles) { const u = m.userData; u.p += dt * (.5 + ht * 1.2); if (u.p > 1) { u.p = 0; const a = R() * TAU, r = Math.sqrt(R()) * 1.12; u.s = rr(.5, 1.25); m.position.set(Math.cos(a) * r, 0, POT.z + Math.sin(a) * r); } m.position.y = (f > .1 ? foam.position.y + .05 : POT.y - .03); m.scale.setScalar((u.p < .88 ? ease(u.p / .88) : 0) * (u.s || 0) + .001); }
 
     // 包丁、すりこぎ
     S.chop += dt; const down = S.chop < .07 ? 1 : Math.max(0, 1 - (S.chop - .07) / .12), up = phase < 0 ? .25 : .2 + .32 * Math.sin(Math.PI * clamp(phase)) ** .8;
@@ -278,17 +320,23 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
       S.pasteK = lerp(S.pasteK, S.tPaste, Math.min(1, dt * 4)); paste.scale.setScalar(lerp(.45, 1.16, S.pasteK)); paste.position.y = .2 + S.pasteK * .17; paste.visible = S.soak < 0;
       if (S.hold && !busy) for (let i = 0; i < 26; i++) { const p = pieces[R() * pieces.length | 0], a = Math.atan2(p.z - 1.9, p.x) + dt * 4, q = Math.hypot(p.z - 1.9, p.x); p.x = Math.cos(a) * q; p.z = 1.9 + Math.sin(a) * q; p.ry += .2; put(p); } }
 
+    // へら、光、だま
+    S.melt += (S.tMelt - S.melt) * Math.min(1, dt * 1.5); soup.normalScale.setScalar(S.recipe === 'congee' ? lerp(.85, .16, S.melt) : .85); pan.rotation.z = (S.tip *= Math.exp(-dt * 7)) * .16;
+    spoon.visible = S.stirring; if (S.stirring) { const k = Math.min(1, dt * 24); spoon.position.set(lerp(spoon.position.x, S.sx, k), POT.y + .04, lerp(spoon.position.z, POT.z + S.sz, k)); if (S.recipe === 'congee') potSoup.rotation.z -= S.spin * dt * .35; }
+    mark.visible = S.mark !== null; if (mark.visible) { mark.position.set(Math.cos(S.mark) * .78, POT.y + .05, POT.z + Math.sin(S.mark) * .78); mark.scale.setScalar(1 + .1 * Math.sin(t * 9)); }
+    if (S.recipe === 'oats' && S.serveT < 0) for (const p of pieces) if (p.born) { if (p.gone) { p.gone += dt; p.k = 1 + p.gone * 3; p.sy = Math.max(.001, .2 * (1 - p.gone / .16)); if (p.gone > .16) { p.k = 0; p.born = 0; } } else p.k = ease(clamp((t - p.born) / .25)) * (p.grade === 'bad' ? 1.1 : .8 + .2 * clamp((t - p.born) / 1.2)); put(p); }
+
     if (S.mode === 'pour') { table.position.z = lerp(table.position.z, -S.drag * .55, Math.min(1, dt * 20)); for (const p of pieces) if (!p.a) draw(p, p.x, p.y, p.z + table.position.z - S.drag * .25); }
-    else if (S.recipe !== 'bubur' && (S.mode === 'serve' || S.soak > -1)) { table.position.z += dt * 9 * Math.min(1, 1 + S.soak); if (table.position.z > 6) table.visible = false; }
+    else if (['nana', 'azuki', 'caldo'].includes(S.recipe) && (S.mode === 'serve' || S.soak > -1)) { table.position.z += dt * 9 * Math.min(1, 1 + S.soak); if (table.position.z > 6) table.visible = false; }
     else table.position.z = 0;
 
     if (busy) { let any = false; for (const p of pieces) { const a = p.a; if (!a || a.done) continue; a.t += dt; const q = clamp((a.t - a.d) / a.T); any = true; p.x = lerp(a.x0, a.x1, q); p.z = lerp(a.z0, a.z1, q); p.y = lerp(a.y0, a.y1, q) + Math.sin(q * Math.PI) * a.h; p.rx = a.rx * q; p.rz = a.rz * q; put(p); if (q >= 1) { if (a.pour) a.done = true; else p.a = null; } } busy = any; }
 
     if (S.soak > -1) { // 色の移ろい
-      if (S.serveT < 0) S.soak += dt; const s = S.serveT < 0 ? S.soak : S.frozen, rc = RECIPES[S.recipe], b = brown(s, S.recipe), k = ease(b); U.t.value = s < 0 ? -1 : s; U.age.value = b; U.gain.value = S.recipe === 'azuki' ? .35 + .65 * clamp(s / rc.softAt) : 1;
+      if (S.serveT < 0) S.soak += dt; const s = S.serveT < 0 ? S.soak : S.frozen, rc = RECIPES[S.recipe], b = brown(s, S.recipe), k = ease(b); U.t.value = s < 0 ? -1 : S.recipe === 'congee' || S.recipe === 'oats' ? s + 10 : s; U.age.value = b; U.gain.value = S.recipe === 'azuki' || S.recipe === 'caldo' ? .35 + .65 * clamp(s / rc.softAt) : S.recipe === 'nana' ? 1 : b;
       if (S.recipe === 'nana') { bitMat.color.lerpColors(cA, cB, k); stickMat.color.copy(bitMat.color); bitMat.emissive.lerpColors(eA, eB, k); stickMat.emissive.copy(bitMat.emissive); chipMat.color.lerpColors(cA, col('#d8c39a'), k); chipMat.opacity = 1 - .4 * clamp(s / rc.softAt);
         if (s > .7 && s < rc.softAt + .2 && S.serveT < 0) { const q = Math.pow(.1, dt / .9); for (const p of pieces) { p.rx *= q; p.rz *= q; put(p); } } }
-      else ballMat.color.setScalar(1 - k * .55);
+      else if (S.recipe === 'azuki') ballMat.color.setScalar(1 - k * .55);
     }
 
     // 椀
@@ -298,7 +346,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
       S.serveT += dt; const q = S.serveT, a = ease(clamp(q / .35)), b = ease(clamp((q - 1.05) / .7)); if (q < 2.2) bowl.position.set(0, lerp(lerp(0, PX, a), 0, b), lerp(lerp(S.drag0, .45, a), BOWL.z, b));
       const s1 = ease(clamp(q / .4)), s2 = ease(clamp((q - .45) / .3)), s3 = ease(clamp((q - .95) / .3)); ladle.position.set(lerp(.1, 0, s2) + s3 * 2.6, POT.y + .15 + s1 * .85 + Math.sin(s2 * 3.14) * .2 + s3, lerp(POT.z, .45, s2)); ladle.rotation.z = Math.sin(clamp((q - .7) / .4) * 3.14) * .7; ladle.visible = q < 1.3;
       const fl = ease(clamp((q - .75) / .3)); if (fl > 0 && !S.filled) { fill(); view(S.recipe === 'bubur' ? 'top' : 'bowl'); }
-      if (S.filled && q < 2.3) { bowlSoup.position.y = lerp(.3, BOWL.y, fl); bowlSoup.scale.setScalar(lerp(.72, 1, fl)); mochi.position.y = bowlSoup.position.y + .02; for (const p of S.inBowl) draw(p, bowl.position.x + p.x * lerp(.6, 1, fl), bowl.position.y + p.y - BOWL.y + bowlSoup.position.y, bowl.position.z + p.z * lerp(.6, 1, fl)); }
+      if (S.filled && q < 2.3) { bowlSoup.position.y = lerp(.3, BOWL.y, fl); bowlSoup.scale.setScalar(lerp(.72, 1, fl)); mochi.position.y = bowlSoup.position.y + .02; egg.position.y = bowlSoup.position.y + .03; for (const p of S.inBowl) draw(p, bowl.position.x + p.x * lerp(.6, 1, fl), bowl.position.y + p.y - BOWL.y + bowlSoup.position.y, bowl.position.z + p.z * lerp(.6, 1, fl)); }
     }
     if (S.recipe === 'bubur' && S.filled) { // 具を盛る
       ring.visible = S.sector >= 0; if (ring.visible) { const [x, z] = sectorAt(S.sector); ring.position.set(x, BOWL.y + .05, z); ring.scale.setScalar(1 + .08 * Math.sin(t * 6)); }
@@ -313,13 +361,13 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
   }
   reset(); resize();
   const api = {
-    S, cam, VIEW, resize, update, reset, view, showHerb, note, release, showBowl, serve, render: () => gl.render(scene, cam),
+    inst, ingredient, lump, potPoint, spoonTo, settle, S, cam, VIEW, resize, update, reset, view, showHerb, note, release, showBowl, serve, render: () => gl.render(scene, cam),
     chop() { S.chop = 0; }, setMode(m) { S.mode = m; }, setDrag(v) { S.drag = clamp(v, 0, 1.4); }, krupukIn() { S.kr = .001; S.mode = 'present'; },
     lowerQuality() { if (dpr > .9) { dpr = Math.max(.85, dpr - .25); resize(); return true; } if (sun.castShadow) { sun.castShadow = false; return true; } return false; },
     perPixel: () => 2 * Math.tan(cam.fov * Math.PI / 360) * 9.6 / H * 1.25,
     /** 真上から見た椀を、正方形の絵にする */
     photo(size) { const a = cam.aspect, p = cam.position.clone(), q = cam.quaternion.clone(); gl.setPixelRatio(1); gl.setSize(size, size, false); cam.aspect = 1; cam.fov = 34; cam.updateProjectionMatrix(); cam.position.set(0, 5.2, BOWL.z + .75); cam.lookAt(0, .45, BOWL.z + .1); steam.forEach(m => m.visible = false); gl.shadowMap.needsUpdate = true; gl.render(scene, cam); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(canvas, 0, 0); steam.forEach(m => m.visible = true); cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = a; resize(); gl.render(scene, cam); return c; },
-    warm() { const v = [bowl, ladle, bowlSoup, mochi, krupuk, mortar, foam, ring]; v.forEach(o => o.visible = true); herbs.forEach(h => h.visible = true); inst.forEach(I => I.count = 1); foamM.opacity = .5; gl.render(scene, cam); reset(); },
+    warm() { const v = [egg, pan, spoon, mark, bowl, ladle, bowlSoup, mochi, krupuk, mortar, foam, ring]; v.forEach(o => o.visible = true); herbs.forEach(h => h.visible = true); inst.forEach(I => I.count = 1); foamM.opacity = .5; gl.render(scene, cam); reset(); },
   };
   return api;
 }

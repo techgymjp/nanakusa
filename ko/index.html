@@ -68,11 +68,13 @@
 <section id="pick">
   <div>
     <h2>죽 고르기</h2>
-    <div id="levels"><button data-level="0">쉬움</button><button data-level="1">보통</button><button data-level="2">어려움</button></div>
     <div id="bowls">
       <button data-recipe="nana"><img src="../assets/bowl-nana.jpg" alt="" width="240" height="240"><span>일곱 가지 나물 죽</span></button>
       <button data-recipe="azuki"><img src="../assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>일본식 팥죽</span></button>
       <button data-recipe="bubur"><img src="../assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>부부르 아얌</span></button>
+      <button data-recipe="congee"><img src="../assets/bowl-congee.jpg" alt="" width="240" height="240"><span>광둥식 죽</span></button>
+      <button data-recipe="caldo"><img src="../assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>아로스 칼도</span></button>
+      <button data-recipe="oats"><img src="../assets/bowl-oats.jpg" alt="" width="240" height="240"><span>오트밀</span></button>
     </div>
     <button id="pickBack">뒤로</button>
   </div>
@@ -90,6 +92,9 @@
     <ul>
       <li><img src="../assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>일본식 팥죽</h3><p>공이를 박자에 맞춰 누르고 띠 끝에서 떼세요. 조금 기다리면 붉은빛이 깊어집니다.</p></div></li>
       <li><img src="../assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>부부르 아얌</h3><p>인도네시아의 닭죽. 먼저 끓인 뒤, 들은 박자를 그대로 따라 고명을 올립니다.</p></div></li>
+      <li><img src="../assets/bowl-congee.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>광둥식 죽</h3><p>중국 광둥의 죽. 빛을 따라 냄비를 계속 저으면 쌀이 풀어져 매끄러워집니다.</p></div></li>
+      <li><img src="../assets/bowl-caldo.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>아로스 칼도</h3><p>필리핀의 닭죽. 박자에 맞춰 좌우로 밀어 생강부터 차례로 볶습니다.</p></div></li>
+      <li><img src="../assets/bowl-oats.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>오트밀</h3><p>귀리로 만든 죽. 손을 멈추지 말고 생겨나는 덩어리를 주걱으로 으깨세요.</p></div></li>
     </ul>
     <p id="snd">소리를 켜고 즐기세요.</p>
     <button id="guideBack" class="main">뒤로</button>
@@ -118,7 +123,7 @@
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"ko","url":"https://techgymjp.github.io/nanakusa/ko/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"한국어","title":"일곱 가지 나물 죽","genre":"요리 게임","desc":"박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.","loading":"준비 중","play":"시작","how":"게임 방법","back":"뒤로","cal":"소리에 맞춰 4번 두드리세요","pour":"나물을 냄비로 밀어 넣으세요","serve":"가장 푸를 때 그릇을 냄비로","best":"후유. 가장 푸른 한 그릇","mid":"맛있어요. 조금만 더","fail":"올해도 풀 맛이 납니다","early":"너무 일러서 나물이 질겨요","late":"너무 늦어 푸른빛이 사라졌어요","fade":"푸른빛이 조금 바랬어요","coarse":"큰 조각이 남았어요","uneven":"나물 크기가 고르지 않아요","again":"한 그릇 더","share":"공유","h1":"썰기","b1":"박자에 맞춰 도마를 두드리세요. 잘 맞을수록 곱게 썰립니다. 빗나가면 큰 조각이 남아요.","h2":"넣기","b2":"썬 나물을 손가락으로 냄비에 밀어 넣으세요.","h3":"담기","b3":"푸른빛이 퍼지면 그릇을 냄비로 끌어오세요. 너무 이르면 질기고, 너무 늦으면 갈색이 됩니다.","snd":"소리를 켜고 즐기세요.","pc":"컴퓨터: 클릭이나 스페이스 키로 썰기(팥은 누르고 있기). 좌우 화살표로 불 조절. 드래그나 위쪽 화살표로 넣기와 담기.","fire":"장작을 좌우로. 거품을 가장자리에 붙잡으세요","hf":"불 조절","bf":"써는 사이에 세 번 거품이 올라옵니다. 장작을 오른쪽으로 밀면 세지고 왼쪽은 약해집니다. 넘치기 직전에 붙잡아 두면 쌀이 꽃처럼 벌어집니다.","core":"넘쳐서 쌀에 심이 남았어요","thin":"쌀이 덜 벌어졌어요","pick":"죽 고르기","n2":"일본식 팥죽","n3":"부부르 아얌","lv1":"쉬움","lv2":"보통","lv3":"어려움","today":"오늘의 한 그릇","save":"이미지 저장","grind":"박자에 누르고 띠 끝에서 떼세요","pourA":"팥을 냄비로 밀어 넣으세요","serveA":"가장 붉을 때 그릇을 냄비로","bestA":"후유. 가장 붉은 한 그릇","failA":"올해도 팥 맛이 납니다","pale":"너무 일러서 붉은빛이 옅어요","dark":"너무 늦어 색이 탁해졌어요","lumpy":"팥알이 남았어요","b5":"공이를 박자에 맞춰 누르고 띠 끝에서 떼세요. 조금 기다리면 붉은빛이 깊어집니다.","top":"듣고 같은 박자로 고명을 올리세요","serveB":"과자가 눅눅해지기 전에 내세요","bestB":"후유. 푸짐한 한 그릇","failB":"오늘도 그냥 죽 맛이 납니다","off":"고명이 밖으로 떨어졌어요","soggy":"과자가 눅눅해졌어요","b6":"인도네시아의 닭죽. 먼저 끓인 뒤, 들은 박자를 그대로 따라 고명을 올립니다.","home":"처음으로"}}</script>
+<script type="application/json" id="data">{"lang":"ko","url":"https://techgymjp.github.io/nanakusa/ko/","herbs":["Seri","Nazuna","Gogyō","Hakobera","Hotokenoza","Suzuna","Suzushiro"],"t":{"name":"한국어","title":"일곱 가지 나물 죽","genre":"요리 게임","desc":"박자에 맞춰 일곱 가지 나물을 썰고, 가장 푸른 순간에 담아내세요. 한 그릇 60초.","loading":"준비 중","play":"시작","how":"게임 방법","back":"뒤로","cal":"소리에 맞춰 4번 두드리세요","pour":"나물을 냄비로 밀어 넣으세요","serve":"가장 푸를 때 그릇을 냄비로","best":"후유. 가장 푸른 한 그릇","mid":"맛있어요. 조금만 더","fail":"올해도 풀 맛이 납니다","early":"너무 일러서 나물이 질겨요","late":"너무 늦어 푸른빛이 사라졌어요","fade":"푸른빛이 조금 바랬어요","coarse":"큰 조각이 남았어요","uneven":"나물 크기가 고르지 않아요","again":"한 그릇 더","share":"공유","h1":"썰기","b1":"박자에 맞춰 도마를 두드리세요. 잘 맞을수록 곱게 썰립니다. 빗나가면 큰 조각이 남아요.","h2":"넣기","b2":"썬 나물을 손가락으로 냄비에 밀어 넣으세요.","h3":"담기","b3":"푸른빛이 퍼지면 그릇을 냄비로 끌어오세요. 너무 이르면 질기고, 너무 늦으면 갈색이 됩니다.","snd":"소리를 켜고 즐기세요.","pc":"컴퓨터: 클릭이나 스페이스 키로 썰기(팥은 누르고 있기). 좌우 화살표로 불 조절. 드래그나 위쪽 화살표로 넣기와 담기.","fire":"장작을 좌우로. 거품을 가장자리에 붙잡으세요","hf":"불 조절","bf":"써는 사이에 세 번 거품이 올라옵니다. 장작을 오른쪽으로 밀면 세지고 왼쪽은 약해집니다. 넘치기 직전에 붙잡아 두면 쌀이 꽃처럼 벌어집니다.","core":"넘쳐서 쌀에 심이 남았어요","thin":"쌀이 덜 벌어졌어요","pick":"죽 고르기","n2":"일본식 팥죽","n3":"부부르 아얌","today":"오늘의 한 그릇","save":"이미지 저장","grind":"박자에 누르고 띠 끝에서 떼세요","pourA":"팥을 냄비로 밀어 넣으세요","serveA":"가장 붉을 때 그릇을 냄비로","bestA":"후유. 가장 붉은 한 그릇","failA":"올해도 팥 맛이 납니다","pale":"너무 일러서 붉은빛이 옅어요","dark":"너무 늦어 색이 탁해졌어요","lumpy":"팥알이 남았어요","b5":"공이를 박자에 맞춰 누르고 띠 끝에서 떼세요. 조금 기다리면 붉은빛이 깊어집니다.","top":"듣고 같은 박자로 고명을 올리세요","serveB":"과자가 눅눅해지기 전에 내세요","bestB":"후유. 푸짐한 한 그릇","failB":"오늘도 그냥 죽 맛이 납니다","off":"고명이 밖으로 떨어졌어요","soggy":"과자가 눅눅해졌어요","b6":"인도네시아의 닭죽. 먼저 끓인 뒤, 들은 박자를 그대로 따라 고명을 올립니다.","home":"처음으로","n4":"광둥식 죽","n5":"아로스 칼도","n6":"오트밀","best4":"후유. 비단처럼 매끄러운 한 그릇","best5":"후유. 속까지 따뜻한 황금빛 한 그릇","best6":"후유. 덩어리 하나 없는 한 그릇","stir":"빛을 따라 계속 저으세요","lump":"덩어리를 찾아 으깨세요","toss":"화살표 방향으로 박자에 맞춰 미세요","pourG":"재료를 냄비로 밀어 넣으세요","serveG":"가장 노랄 때 그릇을 냄비로","serveC":"굳기 전에 그릇을 냄비로","paleG":"너무 일러서 노란빛이 옅어요","burnt":"탄 재료가 있어요","grainy":"쌀알이 남았어요","lumps":"덩어리가 남았어요","stiff":"너무 늦어 굳었어요","b7":"중국 광둥의 죽. 빛을 따라 냄비를 계속 저으면 쌀이 풀어져 매끄러워집니다.","b8":"필리핀의 닭죽. 박자에 맞춰 좌우로 밀어 생강부터 차례로 볶습니다.","b9":"귀리로 만든 죽. 손을 멈추지 말고 생겨나는 덩어리를 주걱으로 으깨세요."}}</script>
 <script type="module" src="../js/game.js"></script>
 </body>
 </html>

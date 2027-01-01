@@ -30,17 +30,17 @@ function blob(H, s, cx, cy, a, b, ang, top, sq = 2) { // だ円の粒を置く
 export function rice(s, open) {
   const H = new Float32Array(s * s).fill(0), u = s / 1024, n = open ? 2700 : 3200;
   for (let i = 0; i < n; i++) {
-    const x = R() * s, y = R() * s, a = R() * 6.3, top = rr(0, 13) * u;
+    const x = R() * s, y = R() * s, a = R() * 6.3, top = (rr(0, 12) + Math.sin(x / s * 19 + Math.sin(y / s * 13) * 2) * 2.2 + Math.sin(y / s * 23 + x / s * 7) * 1.6) * u; // とろみの上に、まばらに顔を出す
     if (open) { // ふくらんで、端が割れた粒
       const l = rr(17, 25) * u, w = rr(10, 14) * u; blob(H, s, x, y, l, w, a, top);
       for (const q of [-1, 1]) if (R() < .4) { const b = a + q * .35; blob(H, s, x + Math.cos(b) * l * .6, y + Math.sin(b) * l * .6, l * .55, w * .8, b + .3 * q, top - 1.5 * u); }
     } else blob(H, s, x, y, rr(17, 21) * u, rr(5.5, 7) * u, a, top);
   }
-  const level = (open ? 3.2 : 2.2) * u, px = new Uint8Array(s * s * 4);
+  const level = (open ? 6.2 : 4.6) * u, px = new Uint8Array(s * s * 4);
   for (let i = 0; i < H.length; i++) {
     const wet = H[i] < level, k = clamp(H[i] / (15 * u)), m = clamp((H[i] - level) / (5 * u)), o = i * 4; // とろみの下の米は、うっすら見える
-    px[o] = 236 + 14 * m + 5 * k; px[o + 1] = 230 + 16 * m + 7 * k; px[o + 2] = 211 + 24 * m + 14 * k; px[o + 3] = 255;
-    if (wet) { H[i] = level * .8 + H[i] * .2; }
+    px[o] = 236 + 14 * m + 5 * k; px[o + 1] = 230 + 16 * m + 7 * k; px[o + 2] = 211 + 24 * m + 14 * k; px[o + 3] = 255 * clamp(H[i] / (19 * u));
+    if (wet) { H[i] = level * .88 + H[i] * .12; }
   }
   return { map: data(px, s, s, true), normal: normals(H, s, .5 / u * .9) };
 }
@@ -119,11 +119,13 @@ export function atlas() {
 }
 /** k番の葉の絵の中の位置 */
 export const cell = (k, u, v) => [(k % 2 + .004 + u * .992) / 2, ((k >> 1) + .01 + v * .98) / 4];
-/** 切れはし用の、葉脈のある淡い絵 */
-export const bitTex = () => canvasTex(128, 128, g => {
-  g.fillStyle = '#e6eedd'; g.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 260; i++) { g.globalAlpha = rr(.08, .25); g.fillStyle = R() < .6 ? '#7f9a6a' : '#fff'; g.beginPath(); g.ellipse(R() * 128, R() * 128, rr(1, 5), rr(1, 4), R() * 3, 0, 7); g.fill(); }
-  g.strokeStyle = '#fffff2'; g.lineCap = 'round'; g.globalAlpha = .8; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 62); g.lineTo(128, 68); g.stroke(); g.lineWidth = 2; for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(10 + i * 24, 64); g.quadraticCurveTo(25 + i * 24, 64 + s * 26, 46 + i * 24, 64 + s * 64); g.stroke(); }
+/** 切れはし：片側は包丁のまっすぐな切り口、片側は葉のぎざぎざ。葉脈つき（色はあとで掛ける） */
+export const bitTex = () => canvasTex(256, 256, g => {
+  const edge = () => { g.beginPath(); g.moveTo(34, 26); g.lineTo(214, 14); for (let i = 0; i <= 9; i++) { const a = -1.25 + i / 9 * 1.75, r = 118 * (i % 2 ? .84 : 1.02); g.lineTo(118 + Math.cos(a) * r, 128 + Math.sin(a) * r * 1.02); } g.lineTo(52, 236); g.lineTo(18, 140); g.closePath(); };
+  edge(); const q = g.createLinearGradient(0, 0, 90, 256); q.addColorStop(0, '#dfeacf'); q.addColorStop(.5, '#f7fbe6'); q.addColorStop(.55, '#c5d5b0'); q.addColorStop(1, '#e4edd4'); g.fillStyle = q; g.fill(); g.save(); g.clip();
+  for (let i = 0; i < 700; i++) { g.globalAlpha = rr(.06, .2); g.fillStyle = R() < .6 ? '#5f7f48' : '#fff'; g.beginPath(); g.ellipse(R() * 256, R() * 256, rr(1, 6), rr(1, 4), R() * 3, 0, 7); g.fill(); }
+  const vein = (w, a, c, d) => { g.globalAlpha = a; g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = w * 2.2; g.beginPath(); g.moveTo(0, 150 + d); g.quadraticCurveTo(120, 128 + d, 256, 84 + d); g.stroke(); g.lineWidth = w; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const x = 14 + i * 42, y = 148 - i * 11 + d; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 26, y + s * 30, x + 52, y + s * 92); g.stroke(); } };
+  vein(5, .35, '#3f5f2c', 4); vein(3.4, .9, '#fffff0', 0); g.restore(); g.globalAlpha = .22; g.strokeStyle = '#6f8f58'; g.lineWidth = 3; edge(); g.stroke(); // 切り口は色が濃い
 });
 /** 窓の外：雪の里山。昼の色で描き、夜は色を掛けて暗くする */
 export const outside = () => canvasTex(512, 384, (g, w, h) => {

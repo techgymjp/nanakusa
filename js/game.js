@@ -1,5 +1,5 @@
-import { CFG, FIRE, LEVELS } from './config.js';
-import { judge, nearest, calibrate, timeline, stepFoam, verdict, daily } from './rules.js';
+import { CFG, FIRE, LUMP, TOSS } from './config.js';
+import { judge, nearest, calibrate, timeline, stepFoam, judgeStir, judgeLump, verdict, daily } from './rules.js';
 import * as snd from './audio.js';
 import { createScene } from './scene.js';
 
@@ -11,16 +11,20 @@ if (pc) { const p = document.createElement('p'); p.textContent = t.pc; $('snd').
 
 let sc, view = v => { document.body.dataset.view = v; };
 const hint = s => { $('hint').textContent = s; }, swipe = on => { $('swipe').className = on ? 'on' : ''; };
-const NAME = { nana: t.title, azuki: t.n2, bubur: t.n3 }, LINE = { nana: [t.best, t.fail], azuki: [t.bestA, t.failA], bubur: [t.bestB, t.failB] };
-let phase = 'idle', game = { recipe: 'nana' }, spb = .6, win = 1, tl, start = 0, next = 0, ni = 0, si = -1, held = null, cuts = [], taps = [], calUntil = 0, offset = 0, served = 0, timers = [], rice, fire = null, photo = null, level = Math.min(2, Math.max(0, +(store.get('level') ?? 1)));
+const NAME = { nana: t.title, azuki: t.n2, bubur: t.n3, congee: t.n4, caldo: t.n5, oats: t.n6 }, LINE = { nana: [t.best, t.fail], azuki: [t.bestA, t.failA], bubur: [t.bestB, t.failB], congee: [t.best4, t.failB], caldo: [t.best5, t.failB], oats: [t.best6, t.failB] };
+const POUR = { nana: t.pour, azuki: t.pourA, caldo: t.pourG }, SERVE = { nana: t.serve, azuki: t.serveA, caldo: t.serveG, congee: t.serveC, oats: t.serveC };
+const FREE = ['congee', 'oats'], POTSIDE = ['stir', 'lump']; // 拍をたたかない粥は、遅れの調整をしない
+let phase = 'idle', game = { recipe: 'nana' }, spb = 60 / CFG.bpm, tl, start = 0, next = 0, ni = 0, si = -1, held = null, cuts = [], taps = [], calUntil = 0, offset = 0, served = 0, timers = [], rice, fire = null, photo = null, lumps = [], flick = null, turn = { a: null, sum: 0 };
 const later = (s, f) => timers.push({ s, f });
 
 function begin(g = game) {
-  game = g; const L = LEVELS[g.today ? 1 : level]; spb = 60 / L.bpm; win = L.window; tl = timeline(g.recipe); rice = { over: 0, hold: 0, n: 0, time: 0 };
+  game = g; tl = timeline(g.recipe); rice = { over: 0, hold: 0, n: 0, time: 0 };
   snd.calm(false); snd.musicOff(.06); snd.unlock(); sc.reset(g.recipe, g.order); sc.S.total = tl.notes.length; sc.setMode('chop'); sc.view('play'); view('play');
   cuts = []; taps = []; timers = []; start = next = ni = calUntil = 0; si = -1; held = fire = photo = null; snd.grind(0); snd.boil(0);
   phase = 'cal'; hint(t.cal); dots(0); $('dots').className = 'on'; $('strip').className = ''; swipe(0);
+  lumps = []; flick = null; turn = { a: null, sum: 0 };
   if (g.recipe === 'nana') sc.showHerb(0);
+  if (FREE.includes(g.recipe)) { calUntil = 4; $('dots').className = ''; hint(g.recipe === 'oats' ? t.lump : t.stir); sc.view('stir'); sc.S.stirring = true; }
 }
 const dots = n => [...$('dots').children].forEach((e, i) => e.className = i < n ? 'full' : '');
 
@@ -48,19 +52,24 @@ setInterval(schedule, 60);
 // ---- 区切り ----
 const beatNow = () => (snd.now() - snd.latency() - start) / spb;
 function sections() {
-  const b = beatNow(), q = tl.sections[si + 1]; if (q && b >= q.from - (q.type === 'fire' ? .3 : tl.sections[si]?.type === 'fire' ? 1.6 : .35)) enter(q, ++si);
+  const b = beatNow(), q = tl.sections[si + 1]; if (q && b >= q.from - (q.type === 'fire' ? .3 : tl.sections[si]?.type === 'fire' ? 1.6 : q.type === 'chop' ? 1.2 : .35)) enter(q, ++si);
   strip(b);
 }
 function enter(s) {
   if (fire) endFire();
-  if (s.type === 'fire') { const k = s.k; sc.view('fire', .5); sc.S.foam = FIRE.start; sc.S.heat = FIRE.heat; fire = { s, over: 0, t: 0, in: 0, seed: (game.seed || Math.random() * 6) + k * 2.1, gust: LEVELS[game.today ? 1 : level].gust * (1 + k * .25) }; hint(t.fire); $('sway').className = 'on'; return; }
-  if (sc.S.view === 'fire') sc.view('play', .6);
+  sc.S.mark = null; sc.S.stirring = POTSIDE.includes(s.type); turn = { a: null, sum: 0 }; flick = null; // 指を置いたままでも、次の動きに引きつぐ
+  grab = !finger ? null : s.type === 'fire' ? { x: finger.x, h: FIRE.heat } : POTSIDE.includes(s.type) ? { free: 1 } : s.type === 'toss' ? { toss: 1 } : null; if (grab?.free) stirTo(finger.x, finger.y);
+  if (s.type === 'fire') { const k = s.k; sc.view('fire', .5); sc.S.foam = FIRE.start; sc.S.heat = FIRE.heat; fire = { s, over: 0, t: 0, in: 0, seed: (game.seed || Math.random() * 6) + k * 2.1, gust: 1 + k * .25 }; hint(t.fire); $('sway').className = 'on'; return; }
+  if (sc.S.view === 'fire') sc.view(POTSIDE.includes(s.type) ? 'stir' : 'play', .6);
   if (s.type === 'chop') { sc.showHerb(s.k); hint(D.herbs[sc.S.order[s.k]]); }
   if (s.type === 'grind') hint(t.grind);
+  if (s.type === 'stir') hint(t.stir);
+  if (s.type === 'lump') hint(t.lump);
+  if (s.type === 'toss') { hint(t.toss); sc.ingredient(s.k); }
   if (s.type === 'ladle') { hint(''); sc.view('play', .4); sc.showBowl(); later(.35, () => { sc.serve(-1); snd.play('pour', snd.now() + .5); }); }
   if (s.type === 'top') { sc.S.sector = s.k; hint(t.top); }
 }
-function endFire() { snd.boil(0); $('sway').className = ''; rice.n++; rice.hold += fire.in / Math.max(.1, fire.t); if (!fire.over) sc.S.tOpen = Math.min(1, sc.S.tOpen + .1 + .2 * Math.min(1, fire.in / fire.t / FIRE.good)); fire = null; }
+function endFire() { snd.boil(0); $('sway').className = ''; const held = fire.in / Math.max(.1, fire.t); rice.n++; rice.hold += held; if (!fire.over) sc.S.tOpen = Math.min(1, sc.S.tOpen + .1 + .2 * Math.min(1, held / FIRE.good)); fire = null; }
 function burn(dt) {
   const S = sc.S, b = beatNow() - fire.s.from; if (b < 0) return;
   if (b > FIRE.play) { S.foam *= Math.exp(-dt * 5); S.heat += (.35 - S.heat) * Math.min(1, dt * 5); snd.boil(0); return; }
@@ -73,16 +82,16 @@ function burn(dt) {
 /** すり鉢と盛りつけの、拍の見取り図 */
 let stripKey = '';
 function strip(b) {
-  const s = tl.sections[si], on = s && (s.type === 'grind' || s.type === 'top') && b >= s.from - .4; $('strip').className = on ? 'on ' + s.type : ''; if (!on) return;
-  const q = Math.max(0, b - s.from), bar = Math.min(s.len / 4 - 1, Math.floor((q + .12) / 4)), key = si + ':' + bar;
-  if (key !== stripKey) { stripKey = key; $('strip').querySelectorAll('i').forEach(e => e.remove()); for (const n of tl.notes) { const x = s.type === 'top' ? n.b - 4 - s.from : n.b - s.from - bar * 4; if (n.k !== s.k || x < 0 || x >= 4) continue; const e = document.createElement('i'); e.style.left = x / 4 * 100 + '%'; if (n.dur) e.style.width = n.dur / 4 * 100 - 2 + '%'; $('strip').append(e); } $('strip').classList.toggle('demo', s.type === 'top' && !bar); }
-  if (s.type === 'top' && !bar) $('strip').classList.add('demo'); $('cursor').style.left = (b - s.from - bar * 4) / 4 * 100 + '%';
+  const s = tl.sections[Math.max(0, si)], on = s && ['chop', 'grind', 'top', 'toss'].includes(s.type) && b >= s.from - (phase === 'cal' ? 9 : 1.7), span = s?.type === 'chop' ? s.len : 4; $('strip').className = on ? 'on ' + s.type : ''; if (!on) return;
+  const q = Math.max(0, b - s.from), bar = Math.min(s.len / span - 1, Math.floor((q + .12) / span)), key = si + ':' + bar;
+  if (key !== stripKey) { stripKey = key; $('strip').querySelectorAll('i').forEach(e => e.remove()); for (const n of tl.notes) { const x = s.type === 'top' ? n.b - 4 - s.from : n.b - s.from - bar * span; if (n.k !== s.k || x < 0 || x >= span) continue; const e = document.createElement('i'); e.style.left = (span > 4 ? 3 + x / (span - .6) * 94 : x / 4 * 100) + '%'; if (n.dir) e.className = n.dir > 0 ? 'r' : 'l'; if (n.dur) e.style.width = n.dur / 4 * 100 - 2 + '%'; $('strip').append(e); } $('strip').classList.toggle('demo', s.type === 'top' && !bar); }
+  if (s.type === 'top' && !bar) $('strip').classList.add('demo'); const x = b - s.from - bar * span; $('cursor').style.opacity = x < -.4 ? 0 : 1; $('cursor').style.left = (span > 4 ? 3 + x / (span - .6) * 94 : x / 4 * 100) + '%';
 }
 
 // ---- たたく・押す ----
 const when = n => start + n.b * spb, gap = i => tl.notes[i + 1] ? (tl.notes[i + 1].b - tl.notes[i].b) * spb / 2 : .3;
 const worse = (a, b) => ['fine', 'mid', 'bad'][Math.max(['fine', 'mid', 'bad'].indexOf(a), ['fine', 'mid', 'bad'].indexOf(b))];
-function done(i, g) { cuts.push(g); sc.note(g, tl.notes[i], i); if (i === tl.notes.length - 1) hush(); }
+function done(i, g) { cuts.push(g); sc.note(g, tl.notes[i], i); if (cuts.length === tl.notes.length) hush(); }
 function tap(ms) {
   const at = snd.timeAt(ms);
   if (phase === 'cal') {
@@ -90,19 +99,46 @@ function tap(ms) {
     taps.push(nearest(at, start, spb).diff); const last = taps.slice(-CFG.calTaps); dots(Math.min(CFG.calTaps, taps.length)); if (last.length < CFG.calTaps) return;
     const r = calibrate(last, spb); if (r.spread <= CFG.calSpread || taps.length >= CFG.calMaxTaps) { offset = r.offset; calUntil = Math.ceil((next + 2) / 4) * 4; } return;
   }
-  if (phase !== 'play' || fire || held) return;
+  if (phase !== 'play' || fire || held || ['caldo', ...FREE].includes(game.recipe)) return;
+  strike(at);
+}
+/** 一番近い拍に、たたいた（払った）結果をつける */
+function strike(at, w = 1) {
   let i = ni; while (i + 1 < tl.notes.length && Math.abs(at - offset - when(tl.notes[i + 1])) < Math.abs(at - offset - when(tl.notes[i]))) i++;
-  const n = tl.notes[i], diff = n ? at - offset - when(n) : 9; if (game.recipe === 'nana' || Math.abs(diff) < .32) sc.chop();
+  const n = tl.notes[i], diff = n ? at - offset - when(n) : 9, before = tl.notes[i - 1]; if (before && at - offset - when(before) < Math.min(-diff, .2)) { sc.chop(); return; } // 速い連打の余分な1回で、次の拍をつぶさない
+  if (game.recipe === 'nana' || Math.abs(diff) < .32) sc.chop();
   if (Math.abs(diff) > .32) { if (tl.sections[si]?.type === 'chop') snd.play('bad', 0, .5); return; } // 同じ拍を2回たたいても、よくならない
-  const g = judge(diff, win); while (ni < i) done(ni, 'bad'), ni++; ni = i + 1;
+  const g = judge(diff, w); while (ni < i) done(ni, 'bad'), ni++; ni = i + 1;
   if (n.dur) { held = { i, g }; sc.S.hold = true; snd.grind(1); snd.play(g === 'bad' ? 'bad' : 'mid', 0, .5); return; }
-  snd.play(game.recipe === 'bubur' && g !== 'bad' ? 'drop' : g); done(i, g);
+  if (game.recipe === 'caldo') { snd.play('hiss', 0, g === 'bad' ? .2 : .5); snd.play(g === 'bad' ? 'bad' : 'drop', 0, .6); } else snd.play(game.recipe === 'bubur' && g !== 'bad' ? 'drop' : g); done(i, g);
 }
 function lift(ms) {
   if (!held) return; const { i, g } = held, n = tl.notes[i], d = snd.timeAt(ms) - offset - start - (n.b + n.dur) * spb; held = null; sc.S.hold = false; snd.grind(0);
-  const r = worse(g, judge(d, win * 1.3)); if (r !== 'bad') snd.play('fine', 0, .35); done(i, r);
+  const r = worse(g, judge(d, 1.3)); if (r !== 'bad') snd.play('fine', 0, .35); done(i, r);
 }
-function misses() {
+/** 鍋の中を混ぜる2つの粥 */
+function potWork(dt) {
+  const b = beatNow(), N = tl.notes, s = tl.sections[si];
+  if (game.recipe === 'congee') {
+    sc.S.mark = s?.type === 'stir' && b < s.from + s.len - .2 ? (b - s.from) / 4 * Math.PI * 2 - 1.57 : null;
+    sc.S.spin *= Math.exp(-dt * 3); while (phase === 'play' && ni < N.length && b > N[ni].b + 2) { const g = N[ni].first && turn.sum > .5 ? 'fine' : judgeStir(turn.sum / Math.PI); turn.sum = 0; if (g === 'bad') snd.play('bad', 0, .35); done(ni++, g); }
+  } else {
+    while (ni < N.length && b > N[ni].b) { sc.lump(ni, N[ni]); lumps.push(ni++); snd.play('tool4', 0, 1.6); }
+    for (const i of lumps.slice()) { const n = N[i], age = b - n.b, hit = turn.a && Math.hypot(sc.S.sx - n.x, sc.S.sz - n.z) < LUMP.reach; if (!hit && age < LUMP.life) continue; lumps.splice(lumps.indexOf(i), 1); const g = hit ? judgeLump(age) : 'bad'; snd.play(hit ? 'drop' : 'bad', 0, hit ? 1 : .4); done(i, g); if (phase !== 'play') break; }
+  }
+  snd.grind(0); if (sc.S.stirring && turn.v > .2) snd.boil(.22); else if (!fire) snd.boil(0); turn.v = (turn.v || 0) * Math.exp(-dt * 5);
+}
+function stirTo(x, y) {
+  const [px, pz] = sc.potPoint(x, y), a = Math.atan2(pz, px); if (turn.a) { let d = a - turn.a.a; d -= Math.round(d / 6.2832) * 6.2832; if (Math.hypot(px, pz) > .2) { turn.sum += d; sc.S.spin += d * 1.2; } turn.v = Math.min(2, (turn.v || 0) + Math.hypot(px - turn.a.x, pz - turn.a.z)); } turn.a = { a, x: px, z: pz }; sc.spoonTo(px, pz);
+}
+/** 左右に払う：向きが変わってから、少し動いた時を1回と数える */
+function sweep(x, ms) {
+  if (!flick) { flick = { min: x, max: x, last: 0 }; return; } const f = flick; f.min = Math.min(f.min, x); f.max = Math.max(f.max, x);
+  const dir = x - f.min > TOSS.px && f.last !== 1 ? 1 : f.max - x > TOSS.px && f.last !== -1 ? -1 : 0; if (!dir) return;
+  f.last = dir; f.min = f.max = x; if (phase === 'play' && !fire && tl.sections[si]?.type === 'toss') strike(snd.timeAt(ms) - .03, TOSS.window);
+}
+function misses(dt) {
+  if (FREE.includes(game.recipe)) return potWork(dt);
   const now = snd.now() - offset;
   if (held && now > start + (tl.notes[held.i].b + tl.notes[held.i].dur) * spb + .3) { lift(performance.now()); }
   while (phase === 'play' && ni < tl.notes.length && now > when(tl.notes[ni]) + Math.min(.3, gap(ni))) { const i = ni++; done(i, 'bad'); }
@@ -112,12 +148,13 @@ function misses() {
 function hush() {
   phase = 'hush'; hint(''); $('strip').className = ''; sc.S.sector = -1; snd.boil(0);
   if (game.recipe === 'bubur') return later(.7, () => { sc.krupukIn(); snd.play('drop'); phase = 'present'; hint(t.serveB); swipe(1); });
-  later(.85, () => { phase = 'pour'; sc.setMode('pour'); hint(game.recipe === 'azuki' ? t.pourA : t.pour); swipe(1); });
+  if (FREE.includes(game.recipe)) { sc.S.stirring = false; sc.S.mark = null; grab = null; return later(.6, () => { sc.settle(); sc.view('play', .7); sc.showBowl(); snd.play('bloom'); phase = 'serve'; hint(SERVE[game.recipe]); swipe(1); }); }
+  later(.85, () => { phase = 'pour'; grab = null; sc.setMode('pour'); hint(POUR[game.recipe]); swipe(1); });
 }
 function pour() {
   phase = 'green'; hint(''); swipe(0); sc.release(); snd.play('bloom', snd.now() + .4);
   later(.95, () => { sc.showBowl(); phase = 'serve'; });
-  later(1.9, () => { if (phase === 'serve') { hint(game.recipe === 'azuki' ? t.serveA : t.serve); swipe(1); } });
+  later(1.9, () => { if (phase === 'serve') { hint(SERVE[game.recipe]); swipe(1); } });
 }
 function serve() {
   const b = game.recipe === 'bubur'; served = Math.max(0, b ? sc.S.kr : sc.S.soak); phase = 'served'; hint(''); swipe(0);
@@ -138,22 +175,27 @@ function makePhoto() {
 }
 
 // ---- 指 ----
-let grab = null, keys = 0;
+let grab = null, keys = 0, finger = null;
 stage.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button) return; e.preventDefault(); if (!snd.running()) snd.unlock();
-  try { stage.setPointerCapture(e.pointerId); } catch {}
-  if (['pour', 'serve', 'present'].includes(phase)) { grab = { y: e.clientY }; swipe(0); } else if (fire) { grab = { x: e.clientX, h: sc.S.heat }; $('sway').className = ''; } else tap(e.timeStamp);
+  finger = { x: e.clientX, y: e.clientY }; try { stage.setPointerCapture(e.pointerId); } catch {}
+  if (['pour', 'serve', 'present'].includes(phase)) { grab = { y: e.clientY }; swipe(0); } else if (fire) { grab = { x: e.clientX, h: sc.S.heat }; $('sway').className = ''; }
+  else if (phase === 'play' && FREE.includes(game.recipe)) { grab = { free: 1 }; turn.a = null; stirTo(e.clientX, e.clientY); }
+  else { tap(e.timeStamp); if (phase === 'play' && game.recipe === 'caldo') { grab = { toss: 1 }; flick = null; sweep(e.clientX, e.timeStamp); } }
 });
 stage.addEventListener('pointermove', e => {
-  if (!grab || !e.isPrimary) return;
+  if (finger && e.isPrimary) finger = { x: e.clientX, y: e.clientY }; if (!grab || !e.isPrimary) return;
+  if (grab.free) { if (phase === 'play' && !fire) stirTo(e.clientX, e.clientY); return; }
+  if (grab.toss) return sweep(e.clientX, e.timeStamp);
   if (grab.x !== undefined) { if (fire && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, grab.h + (e.clientX - grab.x) / Math.min(420, innerWidth) * 1.5)); return; }
   const d = (grab.y - e.clientY) * sc.perPixel(); sc.setDrag(d); if (d >= CFG.drag) { grab = null; reach(); }
 });
-for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { lift(e.timeStamp); if (grab) { if (grab.y !== undefined) sc.setDrag(0); grab = null; } });
+for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { lift(e.timeStamp); turn.a = finger = null; if (grab) { if (grab.y !== undefined) sc.setDrag(0); grab = null; } });
 function reach() { if (phase === 'pour') pour(); else if (phase === 'serve' || phase === 'present') serve(); }
 addEventListener('keydown', e => {
   if (document.body.dataset.view !== 'play' || e.target === $('quit')) return;
   if (e.code === 'ArrowLeft') keys = -1; if (e.code === 'ArrowRight') keys = 1; if (e.repeat) return e.code === 'Space' && e.preventDefault();
+  if (/Arrow(Left|Right)/.test(e.code) && phase === 'play' && !fire && game.recipe === 'caldo') strike(snd.timeAt(e.timeStamp));
   if (e.code === 'Space') { e.preventDefault(); tap(e.timeStamp); } if (e.code === 'ArrowUp') { e.preventDefault(); reach(); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') lift(e.timeStamp); if (/Arrow(Left|Right)/.test(e.code)) keys = 0; });
@@ -165,8 +207,6 @@ $('play').onclick = () => { view('pick'); snd.unlock(); }; $('again').onclick = 
 $('how').onclick = () => { view('guide'); $('guide').scrollTop = 0; }; $('guideBack').onclick = $('pickBack').onclick = () => view('title');
 $('today').onclick = () => { const d = daily(); begin({ recipe: d.recipe, order: d.order, seed: d.seed, today: d.key }); };
 document.querySelectorAll('[data-recipe]').forEach(b => b.onclick = () => begin({ recipe: b.dataset.recipe }));
-const levels = [...document.querySelectorAll('[data-level]')], setLevel = n => { level = n; store.set('level', n); levels.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
-levels.forEach((b, i) => b.onclick = () => setLevel(i)); setLevel(level);
 $('lang').onchange = e => { const l = e.target.value; store.set('lang', l); location.href = (D.lang === 'ja' ? './' : '../') + (l === 'ja' ? '' : l + '/'); };
 $('share').onclick = async () => {
   const text = `${$('line').textContent} | ${NAME[game.recipe]}${game.today ? ' ' + game.today : ''} #techgym`;
@@ -188,7 +228,9 @@ function frame(ms) {
   let bp = -1;
   if ((phase === 'cal' || phase === 'play') && start && snd.running()) {
     const b = beatNow(); bp = b - Math.floor(b);
-    if (phase === 'play') { misses(); if (phase === 'play') sections(); if (fire) { if (keys && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, sc.S.heat + keys * dt * 1.3)); burn(dt); } }
+    if (phase === 'cal' && calUntil && game.recipe !== 'bubur' && !FREE.includes(game.recipe)) { $('dots').className = ''; strip(b - calUntil); } // 始まる前に、最初の型を見せる
+    if (phase === 'play' && game.recipe === 'nana' && !fire) { const a = tl.notes[ni - 1], z = tl.notes[ni]; if (z) bp = Math.min(1, Math.max(0, a ? (b - a.b) / (z.b - a.b) : 1 - (z.b - b))); } // 包丁は、次に刻む拍へ向けて振り上げる
+    if (phase === 'play') { misses(dt); if (phase === 'play') sections(); if (fire) { if (keys && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, sc.S.heat + keys * dt * 1.3)); burn(dt); } }
   }
   if (!fire) { sc.S.foam *= Math.exp(-dt * 5); sc.S.heat += (.32 - sc.S.heat) * Math.min(1, dt * 3); sc.S.lit = 1; }
   sc.update(dt, bp); sc.render();

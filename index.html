@@ -83,11 +83,13 @@
 <section id="pick">
   <div>
     <h2>粥を選ぶ</h2>
-    <div id="levels"><button data-level="0">やさしい</button><button data-level="1">ふつう</button><button data-level="2">むずかしい</button></div>
     <div id="bowls">
       <button data-recipe="nana"><img src="./assets/bowl-nana.jpg" alt="" width="240" height="240"><span>七草粥</span></button>
       <button data-recipe="azuki"><img src="./assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>小豆粥</span></button>
       <button data-recipe="bubur"><img src="./assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>ブブル・アヤム</span></button>
+      <button data-recipe="congee"><img src="./assets/bowl-congee.jpg" alt="" width="240" height="240"><span>広東の粥</span></button>
+      <button data-recipe="caldo"><img src="./assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>アロス・カルド</span></button>
+      <button data-recipe="oats"><img src="./assets/bowl-oats.jpg" alt="" width="240" height="240"><span>オートミール</span></button>
     </div>
     <button id="pickBack">もどる</button>
   </div>
@@ -105,6 +107,9 @@
     <ul>
       <li><img src="./assets/bowl-azuki.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>小豆粥</h3><p>すりこぎを拍で押し、帯の終わりで離す。赤は、少し待つほど深くなる。</p></div></li>
       <li><img src="./assets/bowl-bubur.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>ブブル・アヤム</h3><p>インドネシアの鶏の粥。先に炊き、聞いた拍をそのまままねて具をのせる。</p></div></li>
+      <li><img src="./assets/bowl-congee.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>広東の粥</h3><p>中国・広東の粥。光を追って鍋を回し続けると、米がとけてなめらかになる。</p></div></li>
+      <li><img src="./assets/bowl-caldo.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>アロス・カルド</h3><p>フィリピンの鶏の粥。拍に合わせて左右に払い、しょうがから順に炒める。</p></div></li>
+      <li><img src="./assets/bowl-oats.jpg" alt="" width="72" height="72" loading="lazy"><div><h3>オートミール</h3><p>麦の粥。手を止めず、次々できるだまを、へらでつぶす。</p></div></li>
     </ul>
     <p id="snd">音を出して遊んでください。</p>
     <button id="guideBack" class="main">もどる</button>
@@ -133,7 +138,7 @@
   </div>
 </section>
 
-<script type="application/json" id="data">{"lang":"ja","url":"https://techgymjp.github.io/nanakusa/","herbs":["せり","なずな","ごぎょう","はこべら","ほとけのざ","すずな","すずしろ"],"t":{"name":"日本語","title":"七草粥","genre":"料理ゲーム","desc":"歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。","loading":"準備中","play":"はじめる","how":"遊び方","back":"もどる","cal":"音に合わせて4回たたく","pour":"草を鍋へすべらせる","serve":"いちばん緑の時に、椀を鍋へ","best":"ふう。いちばん緑の一杯","mid":"おいしい。あと少し","fail":"今年も、草の味がします","early":"早すぎて、草が硬い","late":"待ちすぎて、色が落ちた","fade":"緑が少し落ちた","coarse":"大きな切れはしが残った","uneven":"草の大きさがふぞろい","again":"もう一杯","share":"シェア","h1":"刻む","b1":"拍に合わせて、まな板をたたく。合うほど草が細かくなる。外すと大きな切れはしが残る。","h2":"放つ","b2":"刻んだ草を、指で鍋へすべらせる。","h3":"よそう","b3":"緑が広がったら、椀を鍋へ引く。早すぎると草が硬い。待ちすぎると茶色くなる。","snd":"音を出して遊んでください。","pc":"パソコン：クリックかスペースキーで刻む（小豆は押し続ける）。左右の矢印キーで火加減。ドラッグか上矢印キーで、放つ・よそう。","fire":"薪を左右に。泡をふちで止める","hf":"火加減","bf":"刻む合間に3回、泡が上がる。薪を右へ動かすと強く、左で弱くなる。あふれる寸前で止め続けると、米が花のように開く。","core":"あふれて、米に芯が残った","thin":"米の開きが足りない","pick":"粥を選ぶ","n2":"小豆粥","n3":"ブブル・アヤム","lv1":"やさしい","lv2":"ふつう","lv3":"むずかしい","today":"今日の一杯","save":"画像を保存","grind":"拍で押し、帯の終わりで離す","pourA":"小豆を鍋へすべらせる","serveA":"いちばん赤い時に、椀を鍋へ","bestA":"ふう。いちばん赤い一杯","failA":"今年も、豆の味がします","pale":"早すぎて、赤がうすい","dark":"待ちすぎて、色がにごった","lumpy":"豆のつぶが残った","b5":"すりこぎを拍で押し、帯の終わりで離す。赤は、少し待つほど深くなる。","top":"聞いた拍をまねて、具をのせる","serveB":"せんべいがしなびる前に、差し出す","bestB":"ふう。にぎやかな一杯","failB":"今日も、お粥の味がします","off":"具がこぼれた","soggy":"せんべいがしなびた","b6":"インドネシアの鶏の粥。先に炊き、聞いた拍をそのまままねて具をのせる。","home":"題名へ"}}</script>
+<script type="application/json" id="data">{"lang":"ja","url":"https://techgymjp.github.io/nanakusa/","herbs":["せり","なずな","ごぎょう","はこべら","ほとけのざ","すずな","すずしろ"],"t":{"name":"日本語","title":"七草粥","genre":"料理ゲーム","desc":"歌の拍で七草をトントン刻み、いちばん緑の瞬間によそう。1杯60秒の料理ゲーム。","loading":"準備中","play":"はじめる","how":"遊び方","back":"もどる","cal":"音に合わせて4回たたく","pour":"草を鍋へすべらせる","serve":"いちばん緑の時に、椀を鍋へ","best":"ふう。いちばん緑の一杯","mid":"おいしい。あと少し","fail":"今年も、草の味がします","early":"早すぎて、草が硬い","late":"待ちすぎて、色が落ちた","fade":"緑が少し落ちた","coarse":"大きな切れはしが残った","uneven":"草の大きさがふぞろい","again":"もう一杯","share":"シェア","h1":"刻む","b1":"拍に合わせて、まな板をたたく。合うほど草が細かくなる。外すと大きな切れはしが残る。","h2":"放つ","b2":"刻んだ草を、指で鍋へすべらせる。","h3":"よそう","b3":"緑が広がったら、椀を鍋へ引く。早すぎると草が硬い。待ちすぎると茶色くなる。","snd":"音を出して遊んでください。","pc":"パソコン：クリックかスペースキーで刻む（小豆は押し続ける）。左右の矢印キーで火加減。ドラッグか上矢印キーで、放つ・よそう。","fire":"薪を左右に。泡をふちで止める","hf":"火加減","bf":"刻む合間に3回、泡が上がる。薪を右へ動かすと強く、左で弱くなる。あふれる寸前で止め続けると、米が花のように開く。","core":"あふれて、米に芯が残った","thin":"米の開きが足りない","pick":"粥を選ぶ","n2":"小豆粥","n3":"ブブル・アヤム","today":"今日の一杯","save":"画像を保存","grind":"拍で押し、帯の終わりで離す","pourA":"小豆を鍋へすべらせる","serveA":"いちばん赤い時に、椀を鍋へ","bestA":"ふう。いちばん赤い一杯","failA":"今年も、豆の味がします","pale":"早すぎて、赤がうすい","dark":"待ちすぎて、色がにごった","lumpy":"豆のつぶが残った","b5":"すりこぎを拍で押し、帯の終わりで離す。赤は、少し待つほど深くなる。","top":"聞いた拍をまねて、具をのせる","serveB":"せんべいがしなびる前に、差し出す","bestB":"ふう。にぎやかな一杯","failB":"今日も、お粥の味がします","off":"具がこぼれた","soggy":"せんべいがしなびた","b6":"インドネシアの鶏の粥。先に炊き、聞いた拍をそのまままねて具をのせる。","home":"題名へ","n4":"広東の粥","n5":"アロス・カルド","n6":"オートミール","best4":"ふう。絹のようになめらかな一杯","best5":"ふう。体の芯まで黄金色の一杯","best6":"ふう。だまひとつない一杯","stir":"光を追って、ぐるぐる混ぜる","lump":"だまを見つけて、つぶす","toss":"矢印の向きへ、拍で払う","pourG":"具を鍋へすべらせる","serveG":"いちばん黄色い時に、椀を鍋へ","serveC":"固まる前に、椀を鍋へ","paleG":"早すぎて、黄色がうすい","burnt":"焦げた具がある","grainy":"米のつぶが残った","lumps":"だまが残った","stiff":"待ちすぎて、固まった","b7":"中国・広東の粥。光を追って鍋を回し続けると、米がとけてなめらかになる。","b8":"フィリピンの鶏の粥。拍に合わせて左右に払い、しょうがから順に炒める。","b9":"麦の粥。手を止めず、次々できるだまを、へらでつぶす。"}}</script>
 <script type="module" src="./js/game.js"></script>
 </body>
 </html>
