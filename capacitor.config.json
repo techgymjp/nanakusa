@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.nanakusa",
+  "appName": "七草粥",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#17202b"
+  }
+}

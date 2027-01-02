@@ -26,12 +26,6 @@ function blob(H, s, cx, cy, a, b, ang, top, sq = 2) { // だ円の粒を置く
     const h = top - b * .9 + Math.sqrt(1 - d) * b * .9, i = y * s + x; if (h > H[i]) H[i] = h;
   }
 }
-export function foam(s) {
-  const H = new Float32Array(s * s), px = new Uint8Array(s * s * 4);
-  for (let i = 0; i < 3000; i++) { const r = rr(2, 7) * (R() < .07 ? 2.2 : 1) * s / 512; blob(H, s, R() * s, R() * s, r, r, 0, r * .9 + R()); }
-  for (let i = 0; i < H.length; i++) { const k = clamp(H[i] / 9), o = i * 4; px[o] = 226 + 27 * k; px[o + 1] = 221 + 29 * k; px[o + 2] = 207 + 38 * k; px[o + 3] = 255; }
-  return { map: data(px, s, s, true), normal: normals(H, s, .6) };
-}
 /** 焼き物のざらつき */
 export function clay(s, a, b, rough) {
   const H = new Float32Array(s * s), A = new T.Color(a), B = new T.Color(b), px = new Uint8Array(s * s * 4), c = new T.Color();
@@ -50,10 +44,11 @@ const plain = (i, srgb, flip = true) => { const t = new T.CanvasTexture(i); if (
 const pixels = i => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
 const W = 768, HH = 384; let leafPx;
 export async function pictures() {
-  const [leaf, alpha, leafN, bits, r1, n1, r0, n0] = await Promise.all(['leaf.webp', 'leaf-a.webp', 'leaf-n.webp', 'bits.webp', 'rice1.webp', 'rice1-n.webp', 'rice0.webp', 'rice0-n.webp'].map(load));
+  const [leaf, alpha, leafN, bits, r1, n1, r0, n0, win, bark, fo, foN] = await Promise.all(['leaf.webp', 'leaf-a.webp', 'leaf-n.webp', 'bits.webp', 'rice1.webp', 'rice1-n.webp', 'rice0.webp', 'rice0-n.webp', 'window.webp', 'bark.webp', 'foam.webp', 'foam-n.webp'].map(load));
   leafPx = pixels(leaf); const a = pixels(alpha), b = pixels(bits), out = new Uint8Array(leafPx.buffer); for (let i = 0; i < out.length; i += 4) out[i + 3] = a[i];
   const cut = new Uint8Array(b.length); for (let i = 0; i < b.length; i += 4) { cut[i] = cut[i + 1] = cut[i + 2] = b[i]; cut[i + 3] = b[i + 1]; } // 赤=明るさ、緑=形
-  return { leaf: data(out, W * 2, HH * 4, true), leafN: plain(leafN, 0, false), bits: data(cut, bits.width, bits.height, true), rice: [[r0, n0], [r1, n1]].map(([c, n]) => ({ map: plain(c, 1), normal: plain(n) })) };
+  const wrap = t => { t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  return { window: plain(win, 1), bark: wrap(plain(bark, 1)), foam: { map: wrap(plain(fo, 1)), normal: wrap(plain(foN)) }, leaf: data(out, W * 2, HH * 4, true), leafN: plain(leafN, 0, false), bits: data(cut, bits.width, bits.height, true), rice: [[r0, n0], [r1, n1]].map(([c, n]) => ({ map: plain(c, 1), normal: plain(n) })) };
 }
 /** 手本にする葉の絵 */
 export function leafPicture(k) { const c = document.createElement('canvas'); c.width = W; c.height = HH; const g = c.getContext('2d'), d = g.createImageData(W, HH), x = k % 2 * W, y = (k >> 1) * HH; for (let j = 0; j < HH; j++) d.data.set(leafPx.subarray(((y + j) * W * 2 + x) * 4, ((y + j) * W * 2 + x + W) * 4), j * W * 4); g.putImageData(d, 0, 0); return c.toDataURL(); }
@@ -65,12 +60,3 @@ export const skin = line => canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#ee
 export const weave = () => canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#3c2815'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { const over = (x + y) % 2, c = rr(-12, 12), q = g.createLinearGradient(0, y * 16, 0, y * 16 + 16); q.addColorStop(0, '#6b4a28'); q.addColorStop(.4, over ? `rgb(${206 + c},${166 + c},${108 + c})` : `rgb(${160 + c},${120 + c},${72 + c})`); q.addColorStop(1, '#553a1f'); g.fillStyle = q; g.fillRect(x * 16 + (over ? -1 : 3), y * 16 + 1, over ? 18 : 10, 14); } });
 /** k番の葉の絵の中の位置 */
 export const cell = (k, u, v) => [(k % 2 + .004 + u * .992) / 2, ((k >> 1) + .01 + v * .98) / 4];
-/** 窓の外：雪の里山。昼の色で描き、夜は色を掛けて暗くする */
-export const outside = () => canvasTex(512, 384, (g, w, h) => {
-  const q = g.createLinearGradient(0, 0, 0, h * .7); q.addColorStop(0, '#b9cfe8'); q.addColorStop(.7, '#fbe6cf'); q.addColorStop(1, '#ffd9b0'); g.fillStyle = q; g.fillRect(0, 0, w, h);
-  const ridge = (y, a, c, f) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 4) g.lineTo(x, y - Math.abs(Math.sin(x * f + y)) * a - Math.sin(x * f * 3.3 + y) * a * .22 + R() * 1.5); g.lineTo(w, h); g.fill(); };
-  ridge(235, 80, '#a9bdd3', .009); ridge(265, 50, '#8da3bb', .014);
-  for (let i = 0; i < 90; i++) { const x = R() * w, y = 275 + R() * 22, t = rr(16, 36); g.fillStyle = ['#50647a', '#5d7288', '#45586c'][i % 3]; g.beginPath(); g.moveTo(x, y - t); g.lineTo(x + t * .3, y); g.lineTo(x - t * .3, y); g.fill(); g.fillStyle = 'rgba(245,249,255,.75)'; g.beginPath(); g.moveTo(x, y - t); g.lineTo(x + t * .16, y - t * .4); g.lineTo(x - t * .2, y - t * .45); g.fill(); }
-  const s = g.createLinearGradient(0, 285, 0, h); s.addColorStop(0, '#f6f4f5'); s.addColorStop(1, '#cfdcec'); g.fillStyle = s; g.beginPath(); g.moveTo(0, 292); g.quadraticCurveTo(w * .3, 268, w * .55, 296); g.quadraticCurveTo(w * .8, 318, w, 284); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-});
-export const flame = () => canvasTex(64, 128, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128); g.filter = 'blur(3px)'; for (const [w, h, c] of [[24, 112, '#a02c04'], [17, 86, '#f07a12'], [9, 54, '#ffd873']]) { g.fillStyle = c; g.beginPath(); g.moveTo(32, 124 - h); g.bezierCurveTo(32 + w * .4, 124 - h * .6, 32 + w, 124 - h * .35, 32 + w * .7, 122 - h * .08); g.quadraticCurveTo(32, 128, 32 - w * .7, 122 - h * .08); g.bezierCurveTo(32 - w, 124 - h * .35, 32 - w * .3, 124 - h * .55, 32, 124 - h); g.fill(); } });

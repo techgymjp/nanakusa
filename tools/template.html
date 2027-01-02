@@ -49,24 +49,25 @@
   <div>
     <h2>{{t.pick}}</h2>
     <div id="bowls">
-      <button data-recipe="nana"><img src="{{base}}assets/bowl-nana.jpg" alt="" width="240" height="240"><span>{{t.n1}}</span></button>
-      <button data-recipe="azuki"><img src="{{base}}assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>{{t.n2}}</span></button>
-      <button data-recipe="bubur"><img src="{{base}}assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>{{t.n3}}</span></button>
-      <button data-recipe="congee"><img src="{{base}}assets/bowl-congee.jpg" alt="" width="240" height="240"><span>{{t.n4}}</span></button>
-      <button data-recipe="caldo"><img src="{{base}}assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>{{t.n5}}</span></button>
-      <button data-recipe="oats"><img src="{{base}}assets/bowl-oats.jpg" alt="" width="240" height="240"><span>{{t.n6}}</span></button>
-      <button data-recipe="hobak"><img src="{{base}}assets/bowl-hobak.jpg" alt="" width="240" height="240"><span>{{t.n7}}</span></button>
-      <button data-recipe="kasha"><img src="{{base}}assets/bowl-kasha.jpg" alt="" width="240" height="240"><span>{{t.n8}}</span></button>
-      <button data-recipe="uji"><img src="{{base}}assets/bowl-uji.jpg" alt="" width="240" height="240"><span>{{t.n9}}</span></button>
-      <button data-recipe="khichdi"><img src="{{base}}assets/bowl-khichdi.jpg" alt="" width="240" height="240"><span>{{t.n10}}</span></button>
-      <button data-recipe="polenta"><img src="{{base}}assets/bowl-polenta.jpg" alt="" width="240" height="240"><span>{{t.n11}}</span></button>
-      <button id="gather"><img src="{{base}}assets/gather.jpg" alt="" width="240" height="240"><span>{{t.n12}}</span></button>
+      <button data-recipe="nana"><img src="{{base}}assets/bowl-nana.jpg" alt="" width="240" height="240"><span>{{w.n1}}</span></button>
+      <button data-recipe="azuki"><img src="{{base}}assets/bowl-azuki.jpg" alt="" width="240" height="240"><span>{{w.n2}}</span></button>
+      <button data-recipe="bubur"><img src="{{base}}assets/bowl-bubur.jpg" alt="" width="240" height="240"><span>{{w.n3}}</span></button>
+      <button data-recipe="congee"><img src="{{base}}assets/bowl-congee.jpg" alt="" width="240" height="240"><span>{{w.n4}}</span></button>
+      <button data-recipe="caldo"><img src="{{base}}assets/bowl-caldo.jpg" alt="" width="240" height="240"><span>{{w.n5}}</span></button>
+      <button data-recipe="oats"><img src="{{base}}assets/bowl-oats.jpg" alt="" width="240" height="240"><span>{{w.n6}}</span></button>
+      <button data-recipe="hobak"><img src="{{base}}assets/bowl-hobak.jpg" alt="" width="240" height="240"><span>{{w.n7}}</span></button>
+      <button data-recipe="kasha"><img src="{{base}}assets/bowl-kasha.jpg" alt="" width="240" height="240"><span>{{w.n8}}</span></button>
+      <button data-recipe="uji"><img src="{{base}}assets/bowl-uji.jpg" alt="" width="240" height="240"><span>{{w.n9}}</span></button>
+      <button data-recipe="khichdi"><img src="{{base}}assets/bowl-khichdi.jpg" alt="" width="240" height="240"><span>{{w.n10}}</span></button>
+      <button data-recipe="polenta"><img src="{{base}}assets/bowl-polenta.jpg" alt="" width="240" height="240"><span>{{w.n11}}</span></button>
+      <button id="gather"><img src="{{base}}assets/gather.jpg" alt="" width="240" height="240"><span>{{w.n12}}</span></button>
     </div>
     <button id="pickBack">{{t.back}}</button>
   </div>
 </section>
 
 <section id="guide">
+  <button id="guideX" aria-label="{{t.back}}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div>
     <h2>{{t.how}}</h2>
     <ol>
@@ -95,13 +96,23 @@
 
 <section id="hud">
   <button id="quit" aria-label="{{t.back}}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <p id="hint" aria-live="polite"></p>
+  <p id="hint" aria-live="polite"><span></span></p>
   <div id="want"><img id="leaf" alt=""><b id="leafName"></b></div>
   <p id="wild">{{t.wild}}</p>
   <div id="dots"><i></i><i></i><i></i><i></i></div>
   <div id="strip" dir="ltr"><div><div id="track"></div></div><b id="cursor"></b></div>
   <div id="swipe"></div>
   <div id="sway"></div>
+  <b id="three"></b>
+  <div id="redo"><button id="redoYes" class="main">{{t.redo}}</button><button id="redoNo">{{t.redoNo}}</button></div>
+</section>
+
+<section id="pause">
+  <h2>{{t.pause}}</h2>
+  <nav>
+    <button id="resume" class="main">{{t.resume}}</button>
+    <button id="pauseHome">{{t.home}}</button>
+  </nav>
 </section>
 
 <section id="result">

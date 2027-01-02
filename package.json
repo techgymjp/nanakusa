@@ -1,1 +1,26 @@
-{"type":"module","private":true,"scripts":{"test":"node --test","pages":"node tools/build-pages.mjs"}}
+{
+  "name": "nanakusa",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "七草粥 刻んで炊く、ゆびさき料理（Web / Android）",
+  "scripts": {
+    "test": "node --test",
+    "pages": "node tools/build-pages.mjs",
+    "build": "node scripts/build-web.js",
+    "build:app": "node scripts/build-web.js --app",
+    "android:sync": "npm run build:app && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.2.1",
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  }
+}

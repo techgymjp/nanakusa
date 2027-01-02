@@ -16,6 +16,7 @@ for (const [l, s] of Object.entries(LANGS)) {
     json: JSON.stringify(data).replace(/</g, '\\u003c'),
     redirect: l === 'ja' ? readFileSync(new URL('redirect.js', import.meta.url), 'utf8').replace('LANGS', JSON.stringify(Object.keys(LANGS))) : '',
     ...Object.fromEntries(Object.entries(s).map(([k, x]) => ['t.' + k, esc(x)])),
+    ...Object.fromEntries(Object.entries(s).filter(([k]) => /^n\d+$/.test(k)).map(([k, x]) => ['w.' + k, esc(x).replace(/・/g, '・<wbr>')])), // 名前は「・」のあとだけで改行
   };
   const html = T.replace(/\{\{([\w.]+)\}\}/g, (_, k) => { if (!(k in v)) throw Error(k); return v[k]; });
   const dir = l === 'ja' ? root : new URL(l + '/', root);

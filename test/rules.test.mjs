@@ -54,9 +54,9 @@ test('米：あふれは1回で惜しい、2回で失敗', () => {
   assert.equal(verdict(3, g, 'azuki').why[0], 'pale'); assert.equal(verdict(6, g, 'azuki').rank, 'best'); assert.equal(verdict(1, g, 'bubur').rank, 'best'); assert.equal(verdict(13, g, 'bubur').why[0], 'soggy');
 });
 test('今日の一杯：同じ日は同じ、1月7日は七草粥', () => {
-  const a = daily(new Date('2027-03-04T01:00:00Z')), b = daily(new Date('2027-03-04T23:00:00Z')); assert.deepEqual(a, b); assert.deepEqual([...a.order].sort(), [0, 1, 2, 3, 4, 5, 6]);
-  assert.equal(daily(new Date('2028-01-07T05:00:00Z')).recipe, 'nana');
-  assert.equal(new Set([1, 2, 3, 4, 5, 6].map(d => daily(new Date(`2027-02-0${d}T00:00:00Z`)).recipe)).size, 6);
+  const a = daily(new Date(2027, 2, 4, 0, 5)), b = daily(new Date(2027, 2, 4, 23, 55)); assert.deepEqual(a, b); assert.deepEqual([...a.order].sort(), [0, 1, 2, 3, 4, 5, 6]);
+  for (const h of [0, 7, 9, 23]) { const d = daily(new Date(2027, 0, 7, h)); assert.equal(d.recipe, 'nana'); assert.equal(d.key, '2027-01-07'); } assert.notEqual(daily(new Date(2027, 0, 8, 0, 1)).key, '2027-01-07'); assert.notEqual(daily(new Date(2027, 0, 6, 23, 59)).recipe, 'nana');
+  assert.equal(new Set([1, 2, 3, 4, 5, 6].map(d => daily(new Date(2027, 1, d, 7)).recipe)).size, 6);
 });
 test('混ぜ具合と、だま', () => {
   assert.equal(judgeStir(1), 'fine'); assert.equal(judgeStir(.4), 'mid'); assert.equal(judgeStir(0), 'bad'); assert.equal(judgeStir(3), 'bad'); assert.equal(judgeStir(-1), 'bad');

@@ -99,7 +99,7 @@ export function play(name, at = 0, gain = 1) {
 }
 
 // currentTime は飛び飛びに進むので、最近の値のうち一番進んだものを使ってならす
-export function tick() { samples.push(ctx.currentTime - performance.now() / 1000); if (samples.length > 90) samples.shift(); }
+export function tick() { if (ctx.state !== 'running') return; samples.push(ctx.currentTime - performance.now() / 1000); if (samples.length > 90) samples.shift(); }
 export const timeAt = ms => samples.length ? Math.max(...samples) + ms / 1000 : ctx.currentTime;
 export const now = () => timeAt(performance.now());
 

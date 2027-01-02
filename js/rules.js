@@ -97,9 +97,10 @@ export function verdict(t, cuts, recipe = 'nana', rice = { over: 0, hold: 1 }) {
 
 /** 今日の一杯：世界中で同じ日付（UTC）なら同じ粥、同じ並び、同じ風。1月7日は七草粥 */
 export function daily(date = new Date()) {
-  const key = date.toISOString().slice(0, 10); let s = 2166136261; for (const c of key) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0;
+  // 端末の日付で決める（世界標準時だと、日本では朝9時まで前の日のままになる）
+  const Y = date.getFullYear(), M = date.getMonth(), D = date.getDate(), two = n => String(n).padStart(2, '0'), key = `${Y}-${two(M + 1)}-${two(D)}`; let s = 2166136261; for (const c of key) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0;
   const rnd = () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 >>> 0) / 2 ** 32, order = [0, 1, 2, 3, 4, 5, 6];
-  const recipe = key.endsWith('01-07') ? 'nana' : (R => R[Math.floor(date.getTime() / 864e5) % R.length])(Object.keys(RECIPES));
+  const recipe = key.endsWith('01-07') ? 'nana' : (R => R[Math.floor(Date.UTC(Y, M, D) / 864e5) % R.length])(Object.keys(RECIPES));
   for (let i = 6; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return { key, recipe, order, seed: rnd() * 6.28 };
 }

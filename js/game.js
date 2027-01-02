@@ -1,8 +1,9 @@
-import { CFG, FIRE, LUMP, TOSS, MASH, ROAST, RUB } from './config.js';
+import { CFG, FIRE, LUMP, TOSS, MASH, ROAST, RUB, RECIPES } from './config.js';
 import { judge, nearest, calibrate, timeline, stepFoam, judgeStir, judgeLump, judgeRoast, judgeRub, judgeTrace, eight, verdict, daily } from './rules.js';
 import * as snd from './audio.js';
 import { createScene } from './scene.js';
 import { createField } from './field.js';
+import { Ads, hooks } from './ads.js';
 
 const $ = id => document.getElementById(id), D = JSON.parse($('data').textContent), t = D.t;
 const pc = matchMedia('(hover:hover) and (pointer:fine)').matches, stage = $('stage');
@@ -10,26 +11,30 @@ const store = { get(k) { try { return localStorage.getItem('nanakusa.' + k); } c
 // パソコンの操作は、パソコンで開いた時だけ遊び方に足す
 if (pc) { const p = document.createElement('p'); p.textContent = t.pc; $('snd').after(p); }
 
-let sc, view = v => { document.body.dataset.view = v; };
-const hint = s => { $('hint').textContent = s; }, swipe = on => { $('swipe').className = on ? 'on' : ''; };
+const PAGE = ''; // アプリでは、ページの名前（index.html）まで書く。scripts/build-web.js が入れる
+const plugin = name => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.[name] : null;
+let sc, view = v => { document.body.dataset.view = v; Ads.setBanner(['title', 'guide', 'pause', 'result'].includes(v)); };
+const hint = s => { $('hint').firstElementChild.textContent = s; }, swipe = on => { $('swipe').className = on ? 'on' : ''; };
+// 結果の文は「。」「、」のあとで改行する
+const setLine = s => $('line').replaceChildren(...s.split(/(?<=[。！？、])/).map(x => { const e = document.createElement('span'); e.textContent = x; return e; }));
 const NAME = { nana: t.n1, azuki: t.n2, bubur: t.n3, congee: t.n4, caldo: t.n5, oats: t.n6, hobak: t.n7, kasha: t.n8, uji: t.n9, khichdi: t.n10, polenta: t.n11, gather: t.n12 }, LINE = { nana: [t.best, t.fail], azuki: [t.bestA, t.failA], bubur: [t.bestB, t.failB], congee: [t.best4, t.failB], caldo: [t.best5, t.failB], oats: [t.best6, t.failB], hobak: [t.best7, t.failB], kasha: [t.best8, t.failB], uji: [t.best9, t.failB], khichdi: [t.best10, t.failB], polenta: [t.best11, t.failB] };
 const POUR = { nana: t.pour, azuki: t.pourA, caldo: t.pourG, kasha: t.pourG, khichdi: t.pourG }, SERVE = { nana: t.serve, azuki: t.serveA, caldo: t.serveG, congee: t.serveC, oats: t.serveC, hobak: t.serveC, kasha: t.serveC, uji: t.serveC, khichdi: t.serveG, polenta: t.serveC };
 const HINT = { grind: t.grind, stir: t.stir, lump: t.lump, toss: t.toss, top: t.top, mash: t.mash, roast: t.roast, rub: t.rub, tala: t.tala, eight: t.eight };
 const IN_POT = ['congee', 'oats', 'uji', 'polenta', 'hobak'], POTSIDE = ['stir', 'lump', 'mash', 'rub', 'eight'], FREE = ['congee', 'oats', 'uji', 'polenta', 'kasha']; // 拍をたたかない粥は、遅れの調整をしない
 let phase = 'idle', game = { recipe: 'nana' }, spb = 60 / CFG.bpm, tl, start = 0, next = 0, ni = 0, si = -1, held = null, cuts = [], taps = [], calUntil = 0, offset = 0, served = 0, timers = [], rice, fire = null, photo = null, lumps = [], flick = null, turn = { a: null, sum: 0 }, shown = 0, pan = null;
-let field = null;
+let field = null, paused = false, redos = 0;
 const later = (s, f) => timers.push({ s, f });
 
 // ---- 草を摘む ----
 function gather() {
-  game = { recipe: 'gather' }; timers = []; grab = held = fire = photo = null; snd.unlock(); snd.musicOff(.1); later(.3, () => snd.calm(true));
+  game = { recipe: 'gather' }; timers = []; paused = false; redos = 0; grab = held = fire = photo = null; snd.unlock(); snd.musicOff(.1); later(.3, () => snd.calm(true));
   field ||= createField(sc, (e, k, pic) => {
     if (e === 'want') { $('leaf').src = pic; $('leafName').textContent = D.herbs[k]; hint(k ? '' : t.seek); }
     if (e === 'snow') { snd.play('snow'); if ($('hint').textContent !== t.seek) hint(''); } if (e === 'hold') { snd.play('tool2', 0, 1.2); hint(t.pull); } if (e === 'let') hint(t.pull); if (e === 'other') snd.play('tool4', 0, .9);
     if (e === 'slip') { snd.play('snow', 0, .8); hint(t.slip); } if (e === 'free') { snd.play('root'); hint(''); } if (e === 'basket') snd.play('fine', 0, .45);
-    if (e === 'done') { $('line').textContent = t.full; $('why').textContent = t.wild; $('again').textContent = t.cook; snd.play('bloom', 0, .7); phase = 'result'; view('result'); document.body.dataset.mode = 'gather'; later(.5, makePhoto); $('again').focus({ preventScroll: true }); }
+    if (e === 'done') { setLine(t.full); $('why').textContent = t.wild; $('again').textContent = t.cook; snd.play('bloom', 0, .7); phase = 'result'; view('result'); document.body.dataset.mode = 'gather'; later(.5, makePhoto); $('again').focus({ preventScroll: true }); }
   });
-  phase = 'gather'; $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); document.body.dataset.mode = 'gather'; view('play'); field.start();
+  phase = 'gather'; $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); document.body.dataset.mode = 'gather'; $('redo').className = ''; view('play'); field.start();
 }
 function leaveField() { document.body.dataset.mode = ''; $('again').textContent = t.again; }
 
@@ -37,8 +42,8 @@ function begin(g = game) {
   leaveField(); if (g.recipe === 'gather') g = { recipe: 'nana' };
   game = g; tl = timeline(g.recipe); rice = { over: 0, hold: 0, n: 0, time: 0 };
   snd.calm(false); snd.musicOff(.06); snd.unlock(); sc.reset(g.recipe, g.order); sc.S.total = tl.notes.length; sc.setMode('chop'); sc.view('play'); view('play');
-  cuts = []; taps = []; timers = []; start = next = ni = calUntil = 0; si = -1; held = fire = photo = null; snd.grind(0); snd.boil(0);
-  makeLane(); phase = 'cal'; hint(t.cal); dots(0); $('dots').className = 'on'; $('strip').className = ''; swipe(0);
+  paused = false; redos = 0; cuts = []; taps = []; timers = []; start = next = ni = calUntil = 0; si = -1; held = fire = photo = null; snd.grind(0); snd.boil(0);
+  makeLane(); phase = 'cal'; hint(t.cal); dots(0); $('dots').className = 'on'; $('redo').className = $('strip').className = ''; swipe(0);
   lumps = []; flick = pan = null; shown = 0; turn = { a: null, sum: 0 };
   if (g.recipe === 'nana') sc.showHerb(0);
   if (IN_POT.includes(g.recipe)) { sc.view('stir'); sc.S.stirring = true; }
@@ -205,11 +210,20 @@ function pour() {
 function serve() {
   const b = game.recipe === 'bubur'; served = Math.max(0, b ? sc.S.kr : sc.S.soak); phase = 'served'; hint(''); swipe(0);
   if (b) { sc.S.frozen = served; sc.S.sent = true; sc.setDrag(0); later(.25, () => sc.view('bowl')); } else { sc.serve(served); snd.play('pour', snd.now() + .55); }
-  later(b ? 1.6 : 2.4, finish);
+  later(b ? 1.6 : 2.4, missed() ? offer : finish);
+}
+/** よそう瞬間を外した時だけ、広告を見てよそい直せる（アプリだけ。1杯に5回まで） */
+const REDO_MAX = 5, missed = () => { const c = RECIPES[game.recipe]; return Ads.canReward && redos < REDO_MAX && (served < c.softAt || served > c.greenUntil); };
+let offerN = 0;
+function offer() { phase = 'offer'; $('redo').className = 'on'; const n = ++offerN; later(8, () => { if (phase === 'offer' && n === offerN) decline(); }); }
+function decline() { if (phase !== 'offer') return; $('redo').className = ''; finish(); }
+async function redo() {
+  if (phase !== 'offer') return; phase = 'ad'; $('redo').className = ''; const r = await Ads.showRewarded(); if (phase !== 'ad') return; if (r !== 'rewarded') return finish();
+  redos++; sc.unserve(); if (game.recipe === 'bubur') phase = 'present'; else phase = 'serve'; grab = null; hint(game.recipe === 'bubur' ? t.serveB : SERVE[game.recipe]); swipe(1);
 }
 function finish() {
   const v = verdict(served, cuts, game.recipe, { over: rice.over, hold: rice.n ? rice.hold / rice.n : 1 }), L = LINE[game.recipe];
-  $('line').textContent = v.rank === 'best' ? L[0] : v.rank === 'mid' ? t.mid : L[1]; $('why').textContent = v.why.map(w => t[w]).join('\n');
+  setLine(v.rank === 'best' ? L[0] : v.rank === 'mid' ? t.mid : L[1]); $('why').textContent = [...v.why.map(w => t[w]), redos && `${t.redoN} ${redos}`].filter(Boolean).join('\n');
   snd.play(v.rank === 'fail' ? 'low' : 'sigh'); phase = 'result'; view('result'); later(.5, () => { makePhoto(); snd.calm(true); }); $('again').focus({ preventScroll: true });
 }
 /** 共有用の1枚：真上から見た椀 */
@@ -223,7 +237,7 @@ function makePhoto() {
 // ---- 指 ----
 let grab = null, keys = 0, finger = null;
 stage.addEventListener('pointerdown', e => {
-  if (!e.isPrimary || e.button) return; e.preventDefault(); if (!snd.running()) snd.unlock();
+  if (!e.isPrimary || e.button) return; e.preventDefault(); if (paused) return; if (!snd.running()) snd.unlock();
   finger = { x: e.clientX, y: e.clientY }; try { stage.setPointerCapture(e.pointerId); } catch {}
   if (phase === 'gather') return field.down(e.clientX, e.clientY, e.timeStamp);
   if (['pour', 'serve', 'present'].includes(phase)) { grab = { y: e.clientY }; swipe(0); } else if (fire) { grab = { x: e.clientX, h: sc.S.heat }; $('sway').className = ''; }
@@ -244,7 +258,7 @@ stage.addEventListener('pointermove', e => {
 for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { if (phase === 'gather') { finger = null; return field.up(); } lift(e.timeStamp); turn.a = finger = null; if (grab) { if (grab.y !== undefined) sc.setDrag(0); grab = null; } });
 function reach() { if (phase === 'pour') pour(); else if (phase === 'serve' || phase === 'present') serve(); }
 addEventListener('keydown', e => {
-  if (document.body.dataset.view !== 'play' || e.target === $('quit')) return;
+  if (document.body.dataset.view !== 'play' || paused || e.target === $('quit')) return;
   if (e.code === 'ArrowLeft') keys = -1; if (e.code === 'ArrowRight') keys = 1; if (e.repeat) return e.code === 'Space' && e.preventDefault();
   if (/Arrow(Left|Right)/.test(e.code) && phase === 'play' && !fire && game.recipe === 'caldo') strike(snd.timeAt(e.timeStamp));
   if (e.code === 'Space') { e.preventDefault(); if (game.recipe === 'kasha' && phase === 'play' && !fire) grab = { roast: 1 }; tap(e.timeStamp); } if (e.code === 'ArrowUp') { e.preventDefault(); reach(); }
@@ -253,27 +267,56 @@ addEventListener('keyup', e => { if (e.code === 'Space') { lift(e.timeStamp); if
 addEventListener('contextmenu', e => { if (e.target === stage) e.preventDefault(); });
 
 // ---- 画面 ----
-function toTitle() { leaveField(); game = { recipe: 'nana' }; phase = 'idle'; timers = []; grab = held = fire = null; snd.grind(0); snd.boil(0); snd.musicOff(.05); later(.4, () => snd.calm(true)); sc.reset('nana'); sc.setMode('title'); sc.view('title'); view('title'); $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); }
-$('play').onclick = () => { view('pick'); snd.unlock(); }; $('again').onclick = () => begin(); $('quit').onclick = $('home').onclick = toTitle;
-$('how').onclick = () => { view('guide'); $('guide').scrollTop = 0; }; $('guideBack').onclick = $('pickBack').onclick = () => view('title');
-$('today').onclick = () => { const d = daily(); begin({ recipe: d.recipe, order: d.order, seed: d.seed, today: d.key }); };
-document.querySelectorAll('[data-recipe]').forEach(b => b.onclick = () => begin({ recipe: b.dataset.recipe }));
-$('gather').onclick = gather;
-$('lang').onchange = e => { const l = e.target.value; store.set('lang', l); location.href = (D.lang === 'ja' ? './' : '../') + (l === 'ja' ? '' : l + '/'); };
+function toTitle() { paused = false; snd.unlock(); $('redo').className = ''; leaveField(); game = { recipe: 'nana' }; phase = 'idle'; timers = []; grab = held = fire = null; snd.grind(0); snd.boil(0); snd.musicOff(.05); later(.4, () => snd.calm(true)); sc.reset('nana'); sc.setMode('title'); sc.view('title'); view('title'); $('dots').className = $('strip').className = $('sway').className = ''; swipe(0); }
+$('play').onclick = () => { view('pick'); snd.unlock(); }; $('again').onclick = () => withAd(() => begin()); $('quit').onclick = () => phase === 'offer' ? decline() : pause(); $('home').onclick = $('pauseHome').onclick = () => withAd(toTitle);
+$('resume').onclick = () => withAd(resume); $('redoYes').onclick = redo; $('redoNo').onclick = decline;
+$('how').onclick = () => { view('guide'); $('guide').scrollTop = 0; }; $('guideBack').onclick = $('guideX').onclick = () => withAd(() => view('title')); $('pickBack').onclick = () => view('title');
+$('today').onclick = () => withAd(() => { const d = daily(); begin({ recipe: d.recipe, order: d.order, seed: d.seed, today: d.key }); });
+document.querySelectorAll('[data-recipe]').forEach(b => b.onclick = () => withAd(() => begin({ recipe: b.dataset.recipe })));
+$('gather').onclick = () => withAd(gather);
+$('lang').onchange = e => { const l = e.target.value; store.set('lang', l); location.href = (D.lang === 'ja' ? './' : '../') + (l === 'ja' ? '' : l + '/') + PAGE; };
 $('share').onclick = async () => {
-  const text = `${$('line').textContent} | ${NAME[game.recipe]}${game.today ? ' ' + game.today : ''} #techgym`;
+  const text = `${$('line').textContent} | ${NAME[game.recipe]}${game.today ? ' ' + game.today : ''}${redos ? ` (${t.redoN} ${redos})` : ''} #techgym`;
+  if (plugin('Share')) return shareApp(text);
   if (!pc && navigator.share) { try { if (photo && navigator.canShare?.({ files: [photo] })) await navigator.share({ files: [photo], text: text + '\n' + D.url }); else await navigator.share({ text, url: D.url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(D.url), '_blank', 'noopener');
 };
 $('save').onclick = () => { if (!photo) return; const a = document.createElement('a'); a.href = URL.createObjectURL(photo); a.download = photo.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { lift(performance.now()); snd.pause(); } else snd.unlock(); });
-addEventListener('pointerdown', () => { if (!snd.running()) snd.unlock(); }, true);
+/** アプリでは、端末の共有メニューを出す。写真はいったん端末の一時置き場に書く */
+async function shareApp(text) {
+  const o = { text: text + '\n' + D.url, dialogTitle: t.share };
+  try { if (photo) { const data = await new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ng; r.readAsDataURL(photo); }); o.files = [(await plugin('Filesystem').writeFile({ path: photo.name, data, directory: 'CACHE' })).uri]; } } catch (e) { console.warn(e); }
+  try { await plugin('Share').share(o); } catch {} // 共有をやめた時も、ここに来る
+}
+
+// ---- ひと休みと広告 ----
+const PLAYING = ['cal', 'play', 'hush', 'pour', 'green', 'serve', 'served', 'present', 'gather'];
+function pause() {
+  if (document.body.dataset.view !== 'play') return; if (phase === 'offer') return decline(); if (!PLAYING.includes(phase) || paused && paused !== 'count') return;
+  paused = true; $('three').textContent = ''; lift(performance.now()); if (phase === 'gather' && finger) field.up(); finger = grab = null; keys = 0; snd.pause(); view('pause'); $('resume').focus({ preventScroll: true });
+}
+/** 3・2・1と数えてから、止めた所のつづきへ */
+async function resume() {
+  if (paused !== true) return; paused = 'count'; view('play');
+  if (['cal', 'play'].includes(phase)) for (const n of [3, 2, 1]) { $('three').textContent = n; await new Promise(r => setTimeout(r, 500)); if (paused !== 'count') return; }
+  $('three').textContent = ''; paused = false; snd.unlock();
+}
+let waiting = false;
+/** 画面が変わる時の全画面広告（アプリだけ）。ウェブ版では、そのまま進む */
+async function withAd(f) { if (!Ads.available) return f(); if (waiting) return; waiting = true; try { await Ads.showInterstitial(3000); } finally { waiting = false; } f(); }
+hooks.suspend = () => snd.pause(); hooks.resume = () => { if (!paused) snd.unlock(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { lift(performance.now()); pause(); snd.pause(); } else if (!paused && !Ads.showing) snd.unlock(); });
+addEventListener('pointerdown', () => { if (!snd.running() && !paused && !Ads.showing) snd.unlock(); }, true);
+plugin('App')?.addListener('backButton', () => {
+  const v = document.body.dataset.view; if (waiting || Ads.showing) return;
+  if (v === 'play') pause(); else if (v === 'pause') withAd(resume); else if (v === 'guide') withAd(() => view('title')); else if (v === 'pick') view('title'); else plugin('App').exitApp();
+});
 
 // ---- 毎フレーム ----
 let prev = 0, slow = 0, n = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
-  const raw = (ms - prev) / 1000; prev = ms; const v = document.body.dataset.view; if (raw > 1) return; // 裏に回っていた時間は進めない
+  const raw = (ms - prev) / 1000; prev = ms; const v = document.body.dataset.view; if (raw > 1 || paused) return; // 裏に回っていた時間は進めない
   const dt = Math.min(raw, .25); snd.tick();
   for (const x of timers.slice()) if ((x.s -= dt) <= 0) { const i = timers.indexOf(x); if (i >= 0) { timers.splice(i, 1); x.f(); } }
   if (v === 'guide') return;
@@ -296,5 +339,6 @@ function quality(raw) { n++; if (raw > .024) slow++; if (n === 60) { if (slow > 
 try { [sc] = await Promise.all([createScene(stage, !pc), snd.load(), document.fonts?.ready]); sc.warm(); } catch (e) { console.error(e); $('play').textContent = '⚠'; throw e; }
 addEventListener('resize', () => { sc.resize(); field?.resize(); }); snd.calm(true);
 requestAnimationFrame(m => { prev = m; frame(m); });
-$('play').disabled = $('today').disabled = false; $('play').textContent = t.play; document.body.classList.add('ready');
-if (location.hash === '#dev') window.dev = { get field() { return field; }, sc, snd, begin, finish, get: () => ({ phase, start, offset, cuts, ni, served, spb, tl, rice, fire, held, soak: sc.S.soak, kr: sc.S.kr, photo, sec: tl?.sections[si] }) };
+$('play').disabled = $('today').disabled = false; $('play').textContent = t.play; document.body.classList.add('ready'); view('title');
+if (plugin('App')) { document.body.dataset.app = '1'; Ads.initDone.then(() => { if (Ads.privacyOptionsRequired && $('adset')) $('adset').hidden = false; }); if ($('adset')) $('adset').onclick = () => Ads.showPrivacyOptions(); }
+if (location.hash === '#dev') window.dev = { get field() { return field; }, sc, snd, begin, finish, hush, pour, serve, get: () => ({ phase, start, offset, cuts, ni, served, spb, tl, rice, fire, held, soak: sc.S.soak, kr: sc.S.kr, photo, sec: tl?.sections[si] }) }; // @web-only

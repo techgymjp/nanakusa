@@ -11,5 +11,5 @@
     }
     to = to || 'en';
   }
-  if (to !== 'ja' && all.indexOf(to) >= 0) location.replace(to + '/' + location.hash);
+  if (to !== 'ja' && all.indexOf(to) >= 0) location.replace(to + '/' + location.hash /*page*/);
 })();
