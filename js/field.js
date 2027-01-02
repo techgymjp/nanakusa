@@ -38,14 +38,14 @@ export function createField(sc, on) {
   const sun = new T.DirectionalLight('#ffdcae', 2.5); sun.position.set(-5, 5.2, -3.4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, top: 5, bottom: -5, near: 1, far: 16 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target, new T.HemisphereLight('#bcd4f5', '#8a7f78', .75));
 
   // 土と、枯れた草
-  const [sm, sn] = sc.soilTex.map(t => { if (!t) return null; const q = t.clone(); q.repeat.set(9, 7); q.needsUpdate = true; return q; });
-  const ground = add(new T.PlaneGeometry(26, 20), Std({ map: sm, normalMap: sn, normalScale: new T.Vector2(2, 2), color: '#c9a684', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+  const TL = new T.TextureLoader(), tex = (f, rx, ry, srgb) => { const t = TL.load(new URL('../assets/tex/' + f, import.meta.url).href); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
+  const ground = add(new T.PlaneGeometry(26, 20), Std({ map: tex('grass.webp', 9, 7, 1), normalMap: tex('grass-n.webp', 9, 7), normalScale: new T.Vector2(1.6, 1.6), color: '#a88a6c', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
   { const B = new Build(); for (let i = 0; i < 420; i++) { const k = B.p.length; leaf(B, -1, R() * TAU, rr(.12, .34), .018, rr(.1, .9), rr(.2, .9), .012, i % 5 ? [1.35, .92, .72] : [.7, .85, .5]); const x = rr(-3.4, 3.4), z = rr(-4, 3.6); for (let j = k; j < B.p.length; j += 3) { B.p[j] += x; B.p[j + 2] += z; } } const m = B.mesh(sc.leafMat); m.receiveShadow = true; scene.add(m); }
 
   // 雪：高さの表を指で低くして、はらう。まん中は細かく、外は粗く
   const NX = 84, NZ = 104, gx = Array.from({ length: NX + 1 }, (_, i) => { const t = i / NX * 2 - 1; return t * 2.3 + Math.sign(t) * Math.max(0, Math.abs(t) - .8) ** 2 * 240; }), gz = Array.from({ length: NZ + 1 }, (_, i) => { const t = i / NZ * 2 - 1; return t * 4.2 + Math.sign(t) * Math.max(0, Math.abs(t) - .88) ** 2 * 300; });
-  const H = new Float32Array((NX + 1) * (NZ + 1)), sg = new T.PlaneGeometry(1, 1, NX, NZ), sp = sg.attributes.position, su = sg.attributes.uv, grain = K.snowGrain(256);
-  const snow = add(sg, Std({ color: '#f2f6fd', roughness: .62, normalMap: grain, normalScale: new T.Vector2(.45, .45), emissive: '#1c2a42', emissiveIntensity: .35 })); snow.frustumCulled = false; snow.castShadow = false;
+  const H = new Float32Array((NX + 1) * (NZ + 1)), sg = new T.PlaneGeometry(1, 1, NX, NZ), sp = sg.attributes.position, su = sg.attributes.uv, grain = tex('snow-n.webp', .55, .55);
+  const snow = add(sg, Std({ color: '#f2f6fd', roughness: .62, normalMap: grain, normalScale: new T.Vector2(.9, .9), emissive: '#1c2a42', emissiveIntensity: .35 })); snow.frustumCulled = false; snow.castShadow = false;
   let dirty = true; const idx = (i, j) => j * (NX + 1) + i;
   const flush = () => { for (let n = 0; n < H.length; n++) sp.setY(n, H[n]); sp.needsUpdate = true; sg.computeVertexNormals(); dirty = false; };
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { sp.setXYZ(idx(i, j), gx[i], 0, gz[j]); su.setXY(idx(i, j), gx[i] * .9, gz[j] * .9); }

@@ -16,4 +16,4 @@
 
 音は読み込み中に計算して作った仮の音。本物の木の音を録ったら `js/audio.js` の `make` を差し替える。
 
-使っているもの：three.js（MIT）、Yuji Syuku（SIL OFL 1.1、`assets/yuji-OFL.txt`）、木と土壁の写真は Poly Haven の wood_table_worn / oak_veneer_01 / clay_plaster（CC0）
+使っているもの：three.js（MIT）、Yuji Syuku（SIL OFL 1.1、`assets/yuji-OFL.txt`）、木と土壁の写真は Poly Haven の wood_table_worn / oak_veneer_01 / clay_plaster（CC0）、葉・枯れ草・雪の写真は ambientCG の LeafSet020 / 022 / 024 / 026 と Poly Haven の dandelion_01 / nettle_plant / withered_grass / snow_02（CC0）。米は Blender で計算して描いた絵（`tools/art`）

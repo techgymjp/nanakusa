@@ -83,7 +83,7 @@ export async function createScene(canvas, phone) {
 
   // 写真の素材（Poly Haven, CC0）。読めない時は色だけで続ける
   const TL = new T.TextureLoader(), tex = async (f, rx, ry, srgb, rot) => { try { const t = await TL.loadAsync(new URL('../assets/tex/' + f + '.jpg', import.meta.url).href); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); if (rot) t.rotation = rot; t.anisotropy = 4; return t; } catch { return null; } };
-  const [tb, tbn, tbr, ok, okn, cl, cln] = await Promise.all([tex('table', 8, 3, 1), tex('table-n', 8, 3), tex('table-r', 8, 3), tex('oak', .5, .5, 1, Math.PI / 2), tex('oak-n', .5, .5, 0, Math.PI / 2), tex('clay', 6, 2, 1), tex('clay-n', 6, 2)]);
+  const [PX, tb, tbn, tbr, ok, okn, cl, cln] = await Promise.all([K.pictures(), tex('table', 8, 3, 1), tex('table-n', 8, 3), tex('table-r', 8, 3), tex('oak', .5, .5, 1, Math.PI / 2), tex('oak-n', .5, .5, 0, Math.PI / 2), tex('clay', 6, 2, 1), tex('clay-n', 6, 2)]);
 
   // 映りこみ：暗い台所に、明るい窓とかまどの火
   { const s = new T.Scene(), B = (c, k) => new T.MeshBasicMaterial({ color: col(c).multiplyScalar(k), side: T.DoubleSide });
@@ -123,15 +123,15 @@ export async function createScene(canvas, phone) {
   for (const s of [-1, 1]) { const h = add(new T.TorusGeometry(.25, .085, 10, 20, Math.PI), glaze, s * 1.46, base + .95, POT.z); h.rotation.set(Math.PI / 2, 0, -s * Math.PI / 2); h.scale.z = .75; }
 
   // 粥：草の1枚1枚から色がにじむ。届く時刻は前もって計算した絵から読む
-  const A = K.rice(phone ? 768 : 1024, 1), B = K.rice(phone ? 768 : 1024, 0), mapData = new Uint8Array(MAP * MAP * 4), dye = new T.DataTexture(mapData, MAP, MAP); dye.minFilter = dye.magFilter = T.LinearFilter;
+  const [B, A] = PX.rice, mapData = new Uint8Array(MAP * MAP * 4), dye = new T.DataTexture(mapData, MAP, MAP); dye.minFilter = dye.magFilter = T.LinearFilter;
   const U = { riceB: { value: B.map }, normB: { value: B.normal }, open: { value: .4 }, dye: { value: dye }, t: { value: -1 }, age: { value: 0 }, gain: { value: 1 }, flatK: { value: 0 }, smoothV: { value: 1 }, fresh: { value: col('#fff') }, old: { value: col('#fff') } };
   const soup = Std({ map: A.map, normalMap: A.normal, roughness: .36, envMapIntensity: .7, normalScale: V2(.85, .85) });
   soup.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.fragmentShader = 'uniform sampler2D riceB,normB,dye;uniform float open,t,age,gain,smoothV,flatK;uniform vec3 fresh,old;\n' + s.fragmentShader
-      .replace('#include <map_fragment>', `vec4 rq=mix(texture2D(riceB,vMapUv),texture2D(map,vMapUv),open);vec3 rc=rq.rgb*mix(vec3(.93,.895,.82),vec3(1.),smoothstep(.2,.75,rq.a));rc=mix(rc,vec3(.93,.9,.83),flatK);float wet=max(flatK,1.-smoothstep(.28,.5,rq.a));vec4 dm=texture2D(dye,vMapUv);
+    s.fragmentShader = 'uniform sampler2D riceB,normB,dye;uniform float open,t,age,gain,smoothV,flatK;uniform vec3 fresh,old;\nvec3 riceN(vec4 q){vec2 n=q.rg*2.-1.;return vec3(q.rg,sqrt(max(.05,1.-dot(n,n)))*.5+.5);}\n' + s.fragmentShader
+      .replace('#include <map_fragment>', `vec4 rq=mix(texture2D(riceB,vMapUv),texture2D(map,vMapUv),open);rq.a=mix(texture2D(normB,vMapUv).b,texture2D(normalMap,vMapUv).b,open);vec3 rc=rq.rgb*mix(vec3(.93,.895,.82),vec3(1.),smoothstep(.2,.75,rq.a));rc=mix(rc,vec3(.93,.9,.83),flatK);float wet=max(flatK,1.-smoothstep(.28,.5,rq.a));vec4 dm=texture2D(dye,vMapUv);
 float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);diffuseColor.rgb*=rc*mix(vec3(1.),dc,min(dg,1.));float fr=exp(-abs(t-ar-.1)*12.)*step(0.,t)*dm.g;`)
-      .replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz', 'mix(texture2D(normB,vNormalMapUv).xyz,texture2D(normalMap,vNormalMapUv).xyz,open)'))
+      .replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz', 'riceN(mix(texture2D(normB,vNormalMapUv),texture2D(normalMap,vNormalMapUv),open))'))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness*1.25,roughness*.42,wet*smoothV);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.05,.044,.034),vec3(.13,.112,.08),wet)+fresh*fr*.5;');
   };
@@ -153,7 +153,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     const h = add(new T.CylinderGeometry(.058, .068, .86, 16), Std({ map: ok, color: '#f3dcb2', roughness: .55 }), 0, .36, 1.08, knife); h.rotation.x = Math.PI / 2; h.scale.x = .82; const k = add(new T.CylinderGeometry(.07, .066, .16, 16), Std({ color: '#1a1512', roughness: .25 }), 0, .36, .72, knife); k.rotation.x = Math.PI / 2; k.scale.x = .85; add(new T.BoxGeometry(.03, .08, .1), steel, 0, .36, .63, knife); }
 
   // 七草
-  const at = K.atlas(), leafMat = Std({ map: at, vertexColors: true, side: T.DoubleSide, alphaTest: .45, roughness: .55, envMapIntensity: .6, emissive: '#0d1a05' }), herbs = new Map();
+  const leafMat = Std({ map: PX.leaf, normalMap: PX.leafN, normalScale: V2(.9, .9), vertexColors: true, side: T.DoubleSide, alphaTest: .45, roughness: .55, envMapIntensity: .6, emissive: '#0d1a05' }), herbs = new Map();
   function makeHerbs(order) { herbs.forEach(g => { table.remove(g); g.children.forEach(m => m.geometry.dispose()); }); herbs.clear(); order.forEach((k, i) => { const g = new T.Group(); herb(k, CFG.slices[i], leafMat).forEach(m => g.add(m)); g.position.set(0, BOARD_Y, 2.1); g.visible = false; table.add(g); herbs.set(i, g); }); }
 
   // すり鉢とすりこぎ（小豆粥）
@@ -161,13 +161,14 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
   { const r = K.clay(256, '#7a4a30', '#4e2e1e', 1); for (const t of Object.values(r)) t.repeat.set(5, 1); 
     const ins = K.canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#b88a63'; g.fillRect(0, 0, w, h); for (let i = 0; i < 128; i++) { g.strokeStyle = i % 2 ? '#7c5334' : '#dab68c'; g.lineWidth = 2; g.beginPath(); g.moveTo(i * 4, 0); g.lineTo(i * 4 + (i % 16) * .6, h); g.stroke(); } });
     lathe([[.5, 0], [.62, .05], [.9, .35], [1.25, .8], [1.36, .88], [1.3, .95]], Std({ map: r.map, normalMap: r.normal, roughness: .3, side: T.DoubleSide }), 0, 0, 0, mortar); lathe([[1.3, .95], [1.22, .88], [.85, .42], [.5, .16], [.001, .12]], Std({ map: ins, roughness: .75, side: T.DoubleSide }), 0, 0, 0, mortar); shade(3.6, 3.4, 0, 0, mortar); }
-  const paste = disc(.62, .6, Std({ map: fm.map, normalMap: A.normal, color: '#7a2d22', roughness: .45 })); paste.position.y = .29; mortar.add(paste);
+  const paste = disc(.62, .6, Std({ map: fm.map, normalMap: fm.normal, color: '#7a2d22', roughness: .45 })); paste.position.y = .29; mortar.add(paste);
   const pestle = new T.Group(); mortar.add(pestle); { const m = Std({ map: ok, color: '#d8b98d', roughness: .6 }); add(new T.CylinderGeometry(.1, .15, 1.9, 16), m, 0, .95, 0, pestle); add(new T.SphereGeometry(.15, 16, 10), m, 0, .02, 0, pestle); }
 
   // 切れはし・豆・具（まとめて描く）
   const bit = (() => { const g = new T.PlaneGeometry(1.15, 1, 3, 2); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .16 * x * x * 1.4 - .1 * z * z + Math.sin(x * 5 + z * 4) * .035); } g.computeVertexNormals(); return g; })(); // 反りのある小さな葉
   const stick = new T.CylinderGeometry(.5, .44, 1, 9); stick.rotateZ(Math.PI / 2); const chip = new T.CylinderGeometry(.5, .5, .3, 16, 1, false, 0, Math.PI), ball = new T.SphereGeometry(.5, 12, 9);
-  const bt = K.bitTex(), bitMat = Std({ map: bt, side: T.DoubleSide, alphaTest: .4, roughness: .42, envMapIntensity: .8 }), stickMat = Std({ roughness: .5 }), chipMat = Std({ transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ roughness: .3 });
+  const bitMat = Std({ map: PX.bits, side: T.DoubleSide, alphaTest: .5, roughness: .42, envMapIntensity: .8 }), stickMat = Std({ roughness: .5 }), chipMat = Std({ map: K.slice(), transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ roughness: .3 });
+  bitMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=(uv+vec2(float(gl_InstanceID%4),float(gl_InstanceID/4%2)))/vec2(4.,2.);'); }; // 8つのかけらを使い分ける
   const MATS = [bitMat, stickMat, chipMat, ballMat], inst = [[bit, bitMat, 300], [stick, stickMat, 170], [chip, chipMat, 150], [ball, ballMat, 260]].map(([g, m, n]) => { const o = new T.InstancedMesh(g, m, n); o.instanceMatrix.array.fill(0); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.setColorAt(0, col('#fff')); scene.add(o); return o; });
   let pieces = [], busy = false; const D = new T.Object3D(); D.rotation.order = 'YXZ';
   const draw = (p, x, y, z, k = p.k) => { D.position.set(x, y, z); D.rotation.set(p.rx, p.ry, p.rz); D.scale.set(p.sx * k, p.sy * k, p.sz * k); D.updateMatrix(); inst[p.m].setMatrixAt(p.i, D.matrix); inst[p.m].instanceMatrix.needsUpdate = true; };
@@ -396,7 +397,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     inst, chunk, grains, roast, ingredient, lump, potPoint, spoonTo, settle, S, cam, VIEW, resize, update, reset, view, showHerb, note, release, showBowl, serve, render: () => gl.render(scene, cam),
     chop() { S.chop = 0; }, setMode(m) { S.mode = m; }, setDrag(v) { S.drag = clamp(v, 0, 1.4); }, krupukIn() { S.kr = .001; S.mode = 'present'; },
     lowerQuality() { if (dpr > .9) { dpr = Math.max(.85, dpr - .25); resize(); return true; } if (sun.castShadow) { sun.castShadow = false; return 'shadow'; } return false; },
-    gl, leafMat, soilTex: [cl, cln],
+    gl, leafMat,
     perPixel: () => 2 * Math.tan(cam.fov * Math.PI / 360) * 9.6 / H * 1.25,
     /** 真上から見た椀を、正方形の絵にする */
     photo(size) { const a = cam.aspect, p = cam.position.clone(), q = cam.quaternion.clone(); gl.setPixelRatio(1); gl.setSize(size, size, false); cam.aspect = 1; cam.fov = 34; cam.updateProjectionMatrix(); cam.position.set(0, 5.2, BOWL.z + .75); cam.lookAt(0, .45, BOWL.z + .1); steam.forEach(m => m.visible = false); gl.shadowMap.needsUpdate = true; gl.render(scene, cam); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(canvas, 0, 0); steam.forEach(m => m.visible = true); cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = a; resize(); gl.render(scene, cam); return c; },
