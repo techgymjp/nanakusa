@@ -48,15 +48,21 @@ function herb(kind, n, mat) {
   const cyl = new T.CylinderGeometry(1, 1, 1, 7, 1, true);
   const stem = (xa, za, xb, zb, r, c = '#fff', y = .03) => { const m = Math.max(1, Math.ceil(Math.abs(xb - xa) / w * 1.01));
     for (let i = 0; i < m; i++) { const x1 = lerp(xa, xb, i / m), z1 = lerp(za, zb, i / m), x2 = lerp(xa, xb, (i + 1) / m), z2 = lerp(za, zb, (i + 1) / m), L = Math.hypot(x2 - x1, z2 - z1); at((x1 + x2) / 2).add(cyl, c, mat4((x1 + x2) / 2, y, (z1 + z2) / 2, 0, -Math.atan2(z2 - z1, x2 - x1), Math.PI / 2, r, L * 1.02, r), STEM); } };
-  const root = (xa, xb, f, tone) => { for (let i = 0; i < n; i++) { const hi = Math.min(xb, X0 - i * w), lo = Math.max(xa, X0 - (i + 1) * w); if (hi <= lo) continue;
-    const q = 5; for (let j = 0; j < q; j++) { const a = lerp(lo, hi, j / q), b = lerp(lo, hi, (j + 1) / q); S[i].add(new T.CylinderGeometry(Math.max(.004, f(a)), Math.max(.004, f(b)), b - a, 22, 1, j > 0 && j < q - 1), tone((a + b) / 2), mat4((a + b) / 2, f((xa + xb) / 2) * .95, 0, 0, 0, Math.PI / 2), WHITE); } } };
+  // 根：なめらかな丸みの面を、切る位置ごとに分ける。首のあたりは緑にぼかす
+  const root = (xa, xb, f, neck) => { const Y = f((xa + xb) / 2) * .95, w1 = col('#fffdf6'), g1 = col('#c3da8c'), c = new T.Color(), N = 26, rad = (x, a) => Math.max(.003, f(x)) * (1 + .014 * Math.sin(a * 3 + x * 5) + .008 * Math.sin(x * 23 + a * 2)); let B;
+    const put = (x, a, r, n) => { const t = clamp((neck + .2 - x + .03 * Math.sin(a * 5)) / .3); c.lerpColors(w1, g1, t * t * (3 - 2 * t)); B.p.push(x, Y + Math.cos(a) * r, Math.sin(a) * r); B.n.push(...n); B.c.push(c.r, c.g, c.b); B.u.push(lerp(WHITE[0], WHITE[2], Math.abs(1 - a / 3.1416)), lerp(WHITE[1], WHITE[3], (x + 1.2) / 2.4)); };
+    const side = (x, a) => { const d = clamp((f(x + .008) - f(x - .008)) / .016, -4, 4), l = 1 / Math.hypot(d, 1); return [-d * l, Math.cos(a) * l, Math.sin(a) * l]; };
+    for (let i = 0; i < n; i++) { const hi = Math.min(xb, X0 - i * w), lo = Math.max(xa, X0 - (i + 1) * w), q = 9; if (hi <= lo) continue; B = S[i];
+      for (let k = 0; k < N; k++) { const a = k / N * TAU, b = (k + 1) / N * TAU;
+        for (let j = 0; j < q; j++) { const x = lerp(lo, hi, j / q), y = lerp(lo, hi, (j + 1) / q); for (const [u, t] of [[x, a], [x, b], [y, a], [x, b], [y, b], [y, a]]) put(u, t, rad(u, t), side(u, t)); }
+        for (const [x, m] of [[lo, -1], [hi, 1]]) for (const [t, r] of m > 0 ? [[a, 0], [a, 1], [b, 1]] : [[a, 0], [b, 1], [a, 1]]) put(x, t, r && rad(x, t), [m, 0, 0]); } } };
   if (kind === 0) for (let i = 0; i < 9; i++) { const z = (i - 4) * .07; stem(X0, z * .5, .1, z * 1.2, .017, '#e6f5cf', .03 + (i % 3) * .03); leaf(0, .35 - (i % 3) * .22, z * 1.15, z * .5 + rr(-.1, .1), 1.2, .66, .05 + (i % 4) * .035); }
   if (kind === 1) for (let i = 0; i < 12; i++) leaf(1, X0 - R() * .08, (i - 5.5) * .012, (i - 5.5) * .062, rr(1.75, 2.25), rr(.34, .44), .03 + (i % 4) * .035, .14);
   if (kind === 2) for (let i = 0; i < 8; i++) { const z = (i - 3.5) * .085; leaf(2, X0 - R() * .15, z * .7, z * .22, rr(2, 2.25), .6, .04 + (i % 3) * .05, .1); }
   if (kind === 3) for (let i = 0; i < 9; i++) { const z = (i - 4) * .085; leaf(3, X0 - R() * .15, z * .8, z * .3 + rr(-.06, .06), rr(1.9, 2.25), .62, .04 + (i % 3) * .05, .12); }
   if (kind === 4) for (let i = 0; i < 12; i++) leaf(4, X0 - R() * .08, (i - 5.5) * .012, (i - 5.5) * .062, rr(1.7, 2.2), rr(.36, .46), .03 + (i % 4) * .035, .14);
-  if (kind === 5) { root(.3, X0 - .02, x => Math.sqrt(Math.max(0, 1 - ((x - .73) / .435) ** 2)) * .42, x => x < .42 ? '#dbe8b4' : '#fffdf6'); for (let i = 0; i < 10; i++) { const a = (i - 4.5) * .1; leaf(5, .4, a * .25, a * .85, rr(1.35, 1.55), rr(.5, .62), .22 + R() * .1, .08, .32); } }
-  if (kind === 6) { root(-.3, X0, x => x > .88 ? .23 * Math.sqrt(Math.max(.01, (X0 - x) / .3)) : lerp(.27, .23, (x + .3) / 1.18), x => x < .15 ? '#dcebb8' : '#fffdf6'); for (let i = 0; i < 11; i++) { const a = (i - 5) * .1; leaf(6, -.2, a * .25, a * 1.1, rr(.95, 1.12), rr(.4, .5), .18 + R() * .16, .1, .3); } }
+  if (kind === 5) { root(.3, X0 - .02, x => Math.sqrt(Math.max(0, 1 - ((x - .73) / .435) ** 2)) * .42, .34); for (let i = 0; i < 10; i++) { const a = (i - 4.5) * .1; leaf(5, .4, a * .25, a * .85, rr(1.35, 1.55), rr(.5, .62), .22 + R() * .1, .08, .32); } }
+  if (kind === 6) { root(-.3, X0, x => x > .88 ? .23 * Math.sqrt(Math.max(.01, (X0 - x) / .3)) : lerp(.27, .23, (x + .3) / 1.18), .02); for (let i = 0; i < 11; i++) { const a = (i - 5) * .1; leaf(6, -.2, a * .25, a * 1.1, rr(.95, 1.12), rr(.4, .5), .18 + R() * .16, .1, .3); } }
   return S.map(b => { const m = b.mesh(mat); m.castShadow = m.receiveShadow = true; return m; });
 }
 const TINT = ['#6fb23a', '#5f9c33', '#aec08c', '#7cbf45', '#6bad3f', '#579c2e', '#4c8f2c'];
@@ -166,8 +172,12 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
 
   // 切れはし・豆・具（まとめて描く）
   const bit = (() => { const g = new T.PlaneGeometry(1.15, 1, 3, 2); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .16 * x * x * 1.4 - .1 * z * z + Math.sin(x * 5 + z * 4) * .035); } g.computeVertexNormals(); return g; })(); // 反りのある小さな葉
-  const stick = new T.CylinderGeometry(.5, .44, 1, 9); stick.rotateZ(Math.PI / 2); const chip = new T.CylinderGeometry(.5, .5, .3, 16, 1, false, 0, Math.PI), ball = new T.SphereGeometry(.5, 12, 9);
-  const bitMat = Std({ map: PX.bits, side: T.DoubleSide, alphaTest: .5, roughness: .42, envMapIntensity: .8 }), stickMat = Std({ roughness: .5 }), chipMat = Std({ map: K.slice(), transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ roughness: .3 });
+  const warp = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...f(p.getX(i), p.getY(i), p.getZ(i))); const n = g.attributes.normal.clone(); g.computeVertexNormals(); if (g.type === 'SphereGeometry') for (let i = 0; i < n.count; i++) if (p.getX(i) ** 2 + p.getZ(i) ** 2 < .003 || i % 13 === 0 || i % 13 === 12) g.attributes.normal.setXYZ(i, n.getX(i), n.getY(i), n.getZ(i)); return g; };
+  // 包丁で切ったものらしく、少し曲がって不ぞろいな形
+  const stick = new T.CylinderGeometry(.5, .4, 1, 9, 5); stick.rotateZ(Math.PI / 2); warp(stick, (x, y, z) => [x, y * (1 + .12 * Math.sin(x * 9)) + x * x * .5, z * (1 - .1 * Math.sin(x * 7)) + Math.sin(x * 4) * .16]);
+  const chip = warp(new T.CylinderGeometry(.5, .47, .2, 18, 1, false, 0, Math.PI), (x, y, z) => { const a = Math.atan2(z, x), k = 1 + .06 * Math.sin(a * 5) - .07 * Math.sin(a * 3 + 1); return [x * k, y + x * x * .45 - z * z * .3, z * k]; });
+  const ball = warp(new T.SphereGeometry(.5, 12, 9), (x, y, z) => { const k = 1 + .05 * Math.sin(x * 7 + z * 3) * Math.cos(y * 5) + .035 * Math.sin(z * 9); return [x * k, y * k * (1 - .1 * Math.exp(-(x * x + z * z) * 40)), z * k]; });
+  const bitMat = Std({ map: PX.bits, side: T.DoubleSide, alphaTest: .5, roughness: .42, envMapIntensity: .8 }), stickMat = Std({ map: K.skin(1), roughness: .5 }), chipMat = Std({ map: K.slice(), transparent: true, roughness: .22, color: '#fff' }), ballMat = Std({ map: K.skin(0), roughness: .34 });
   bitMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=(uv+vec2(float(gl_InstanceID%4),float(gl_InstanceID/4%2)))/vec2(4.,2.);'); }; // 8つのかけらを使い分ける
   const MATS = [bitMat, stickMat, chipMat, ballMat], inst = [[bit, bitMat, 300], [stick, stickMat, 170], [chip, chipMat, 150], [ball, ballMat, 260]].map(([g, m, n]) => { const o = new T.InstancedMesh(g, m, n); o.instanceMatrix.array.fill(0); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.setColorAt(0, col('#fff')); scene.add(o); return o; });
   let pieces = [], busy = false; const D = new T.Object3D(); D.rotation.order = 'YXZ';
@@ -310,7 +320,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     caldo: [[0, 20, .075, '#5fa838', 1, .75], [0, 22, .075, '#a5662a', .7, .7]],
     oats: [[3, 11, .17, '#2c3566', 1, .3], [3, 6, .2, '#c02c3c', 1, -.5], [2, 7, .17, '#a8743e', .7, .8]],
   };
-  function garnish(rec) { const out = []; let g = 0; for (const [m, n, s, c, th, sp] of GARNISH[rec]) { const ba = g++ * 2.3 + .6; for (let i = 0; i < n; i++) { const p = piece(m, 900, s * rr(.85, 1.15), c, { grade: 'fine' }); if (!p) break; p.sy *= th; if (m === 1) p.sz *= th; const a = R() * TAU, r = Math.sqrt(R()) * Math.abs(sp), near = sp < 0; Object.assign(p, { x: near ? Math.cos(ba + (i - n / 2) * .22) * .6 : Math.cos(a) * r, z: near ? Math.sin(ba + (i - n / 2) * .22) * .6 : Math.sin(a) * r, y: BOWL.y + (m === 3 ? .045 : .035) + R() * .03, rx: rr(-.35, .35), rz: rr(-.35, .35) }); out.push(p); } } return out; }
+  function garnish(rec) { const out = []; let g = 0; for (const [m, n, s, c, th, sp] of GARNISH[rec]) { const ba = g++ * 2.3 + .6; for (let i = 0; i < n; i++) { const p = piece(m, 900, s * rr(.85, 1.15), c, { grade: 'fine' }); if (!p) break; p.sy *= th; if (m === 1) p.sz *= th; const a = R() * TAU, r = Math.sqrt(R()) * Math.abs(sp), near = sp < 0, j = rr(-.1, .1), q = .58 + (i % 2 ? .1 : -.06) + rr(-.05, .05); Object.assign(p, { x: near ? Math.cos(ba + (i - n / 2) * .2 + j) * q : Math.cos(a) * r, z: near ? Math.sin(ba + (i - n / 2) * .2 + j) * q : Math.sin(a) * r, y: BOWL.y + (m === 3 ? .045 : .035) + R() * .03, rx: rr(-.35, .35) * (m === 3 ? 6 : 1), rz: rr(-.35, .35) }); out.push(p); } } return out; }
   const showBowl = () => { bowl.visible = true; S.mode = 'serve'; bowl.position.set(0, 0, 5.4); S.bowlIn = 0; S.serveT = -1; };
   function serve(t) { S.frozen = t; S.serveT = 0; S.drag0 = bowl.position.z; ladle.visible = true; S.filled = false; }
   function fill() {
