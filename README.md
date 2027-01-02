@@ -39,7 +39,7 @@ Web 版には広告を出さない。広告の処理は `js/ads.js`。
 | リワード | よそう瞬間を外した時だけ「広告を見て、よそい直す」。1杯に5回まで。8秒で自動で消える。最後まで見た時だけ効き、回数は結果とシェアの文に出る |
 
 - 動作確認用の APK は、いつも Google のテスト広告を出す。本番の広告を自分でタップしないこと（アカウント停止の対象）
-- AdMob の ID が届いたら、広告ユニット3つを `js/ads.js` の `production` に、アプリ ID を `android/app/src/main/res/values/strings.xml` の `admob_app_id` に入れる。空のままなら、Google Play 用のビルドには広告が出ない
+- 広告ユニットの ID は `js/ads.js` の `production`、アプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id` にある。本番の広告が出るのは Google Play 用のビルドだけ
 - 同意が必要な地域では、初回に Google の同意画面が出る。題名の「広告の設定」からいつでも変えられる
 
 ### Google Play 用の .aab
