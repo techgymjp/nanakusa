@@ -144,10 +144,14 @@ const KH = [[62, 69, 74, 66, 69, 67, 69], [60, 67, 72, 64, 67, 69, 72]], KH_T = 
 // ブブル：青銅の鍵盤の、からみ合う細かい音
 const B_A = [72, 76, 79, 76, 81, 79, 76, 74], B_B = [60, 67, 64, 69];
 
+/** 始まりの合図。太鼓のあと、同じ高さの音を3つ：3・2・1 */
+export function count(p, at) { play('clap', at, p ? 1 : .6); if (p) { tone('koto', 74, at, .8, .4); play('tool1', at, 1.6); } else tone('taiko', 0, at, .5, .4); }
 /** 1拍ぶんの伴奏。sec=区切り、p=その中の拍、level=進み具合(0〜6) */
 const UJI = [0, 1, 2, 3].map(k => timeline('uji').notes.filter(n => n.k === k).map(n => n.go));
 export function beat(recipe, sec, p, at, spb, level, last) {
   const on = (i, m, d, g, l = 1) => tone(i, m, at + d * spb, g, l * spb);
+  if (sec.type === 'ready') { count(p, at); return; }
+  if (p === 0 && sec.type !== 'fire') on('taiko', 0, 0, .8); // 型の一拍目は、太鼓で知らせる
   if (sec.type === 'chop') { for (const q of CFG.chops[sec.k]) if (Math.floor(q) === p) play('clap', at + (q - p) * spb, q === p ? .95 : .55); } // 手本の手拍子：トトトン
   else if (sec.type === 'tala') { for (const q of [0, 1]) { const c = (p * 2 + q) % 7; if (c === 0 || c === 3 || c === 5) play('clap', at + q * spb / 2, c ? .6 : 1); } }
   else play('clap', at, p % 4 === 0 ? .9 : .5);

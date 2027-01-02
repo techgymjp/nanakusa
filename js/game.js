@@ -38,7 +38,7 @@ function begin(g = game) {
   game = g; tl = timeline(g.recipe); rice = { over: 0, hold: 0, n: 0, time: 0 };
   snd.calm(false); snd.musicOff(.06); snd.unlock(); sc.reset(g.recipe, g.order); sc.S.total = tl.notes.length; sc.setMode('chop'); sc.view('play'); view('play');
   cuts = []; taps = []; timers = []; start = next = ni = calUntil = 0; si = -1; held = fire = photo = null; snd.grind(0); snd.boil(0);
-  phase = 'cal'; hint(t.cal); dots(0); $('dots').className = 'on'; $('strip').className = ''; swipe(0);
+  makeLane(); phase = 'cal'; hint(t.cal); dots(0); $('dots').className = 'on'; $('strip').className = ''; swipe(0);
   lumps = []; flick = pan = null; shown = 0; turn = { a: null, sum: 0 };
   if (g.recipe === 'nana') sc.showHerb(0);
   if (IN_POT.includes(g.recipe)) { sc.view('stir'); sc.S.stirring = true; }
@@ -55,7 +55,7 @@ function schedule() {
     const at = start + next * spb;
     if (phase === 'cal') {
       if (calUntil && next >= calUntil) { start = at; next = 0; phase = 'play'; snd.musicOn(.01); later(Math.max(0, at - now - .15), () => { $('dots').className = ''; }); continue; }
-      snd.play('clap', at, next % 4 ? .6 : 1);
+      if (calUntil && next >= calUntil - 4) snd.count(next - calUntil + 4, at); else snd.play('clap', at, next % 4 ? .6 : 1);
     } else {
       if (next >= tl.total) return;
       const s = tl.sections.find(q => next < q.from + q.len), last = next === tl.total - 1, prog = tl.sections.indexOf(s) / tl.sections.length;
@@ -70,7 +70,7 @@ setInterval(schedule, 60);
 // ---- 区切り ----
 const beatNow = () => (snd.now() - snd.latency() - start) / spb;
 function sections() {
-  const b = beatNow(), q = tl.sections[si + 1]; if (q && b >= q.from - (q.type === 'fire' ? .3 : tl.sections[si]?.type === 'fire' ? 1.6 : q.type === 'chop' ? 1.2 : .35)) enter(q, ++si);
+  const b = beatNow(), q = tl.sections[si + 1]; if (q?.type === 'ready') { if (b >= q.from - 1.6) enter(tl.sections[si + 2], si += 2); } else if (q && b >= q.from - (q.type === 'fire' ? .3 : tl.sections[si]?.type === 'fire' ? 1.6 : q.type === 'chop' ? 1.2 : .35)) enter(q, ++si);
   strip(b);
 }
 function enter(s) {
@@ -95,25 +95,32 @@ function burn(dt) {
   fire.hot = S.foam > 1 ? (fire.hot || 0) + dt : 0;
   if (fire.hot > FIRE.over) { rice.over++; fire.over++; fire.hot = 0; fire.out = .8; S.lit = 0; S.tOpen = 0; snd.play('hiss'); }
 }
-/** すり鉢と盛りつけの、拍の見取り図 */
-let stripKey = '';
+/** 拍の帯：止まっている白い線へ、印が右から流れてくる。線に重なった時が拍 */
+const LANES = ['chop', 'grind', 'top', 'toss', 'rub', 'tala'], STEP = 19, LINE_X = 22; // 1拍の幅と、線の場所（帯の幅に対する%）
+let lane = [];
+function makeLane() {
+  const track = $('track'), add = (b, cls, txt = '') => { const e = document.createElement('i'); e.className = cls; e.textContent = txt; e.style.left = LINE_X + b * STEP + '%'; track.append(e); return e; };
+  track.textContent = ''; lane = []; let k = -1;
+  tl.sections.forEach((s, i) => { if (LANES.includes(s.type) && (!i || tl.sections[i - 1].type === 'ready')) for (const n of [3, 2, 1]) add(s.from - n, 'count', n); });
+  tl.notes.forEach((n, i) => {
+    const s = tl.sections.find(q => n.b < q.from + q.len); if (!LANES.includes(s.type) || n.go === 0) return; const first = n.k !== k ? ' first' : ''; k = n.k;
+    if (n.demo !== undefined) add(n.demo, s.type + ' demo' + first); const e = lane[i] = add(n.b, s.type + first + (n.dir ? n.dir > 0 ? ' r' : ' l' : '')); if (n.dur) e.style.width = n.dur * STEP - 2 + '%';
+  });
+}
 function strip(b) {
-  const s = tl.sections[Math.max(0, si)], on = s && ['chop', 'grind', 'top', 'toss', 'rub', 'tala'].includes(s.type) && b >= s.from - (phase === 'cal' ? 9 : 1.7), span = s?.type === 'chop' ? s.len : s?.type === 'tala' ? 3.5 : 4; $('strip').className = on ? 'on ' + s.type : ''; if (!on) return;
-  const q = Math.max(0, b - s.from), bar = Math.min(s.len / span - 1, Math.floor((q + .12) / span)), key = si + ':' + bar;
-  if (key !== stripKey) { stripKey = key; $('strip').querySelectorAll('i').forEach(e => e.remove()); for (const n of tl.notes) { const x = s.type === 'top' ? n.b - 4 - s.from : n.b - s.from - bar * span; if (n.k !== s.k || x < 0 || x >= span || n.go === 0) continue; const e = document.createElement('i'); e.style.left = (span > 4 ? 3 + x / (span - .6) * 94 : x / 4 * 100) + '%'; if (n.dir) e.className = n.dir > 0 ? 'r' : 'l'; if (n.dur) e.style.width = n.dur / 4 * 100 - 2 + '%'; $('strip').append(e); } $('strip').classList.toggle('demo', s.type === 'top' && !bar); }
-  if (s.type === 'top' && !bar) $('strip').classList.add('demo'); const x = b - s.from - bar * span; $('cursor').style.opacity = x < -.4 ? 0 : 1; $('cursor').style.left = (span > 4 ? 3 + x / (span - .6) * 94 : x / 4 * 100) + '%';
+  const s = tl.sections[Math.max(0, si)], on = !fire && LANES.includes(s?.type) && b < s.from + s.len; $('strip').className = on ? 'on' : ''; if (on) $('track').style.transform = `translate3d(${-b * STEP}%,0,0)`;
 }
 
 // ---- たたく・押す ----
 const when = n => start + n.b * spb, gap = i => tl.notes[i + 1] ? (tl.notes[i + 1].b - tl.notes[i].b) * spb / 2 : .3;
 const worse = (a, b) => ['fine', 'mid', 'bad'][Math.max(['fine', 'mid', 'bad'].indexOf(a), ['fine', 'mid', 'bad'].indexOf(b))];
-function done(i, g) { cuts.push(g); sc.note(g, tl.notes[i], i); if (cuts.length === tl.notes.length) hush(); }
+function done(i, g) { cuts.push(g); if (lane[i]) lane[i].classList.add(g === 'bad' ? 'miss' : 'hit'); sc.note(g, tl.notes[i], i); if (cuts.length === tl.notes.length) hush(); }
 function tap(ms) {
   const at = snd.timeAt(ms);
   if (phase === 'cal') {
     sc.chop(); sc.S.hold = true; later(.12, () => { sc.S.hold = false; }); snd.play('mid'); if (!start || calUntil) return;
     taps.push(nearest(at, start, spb).diff); const last = taps.slice(-CFG.calTaps); dots(Math.min(CFG.calTaps, taps.length)); if (last.length < CFG.calTaps) return;
-    const r = calibrate(last, spb); if (r.spread <= CFG.calSpread || taps.length >= CFG.calMaxTaps) { offset = r.offset; calUntil = Math.ceil((next + 2) / 4) * 4; } return;
+    const r = calibrate(last, spb); if (r.spread <= CFG.calSpread || taps.length >= CFG.calMaxTaps) { offset = r.offset; calUntil = Math.ceil((next + 4) / 4) * 4; const q = tl.sections[0]; hint(q.type === 'chop' ? D.herbs[sc.S.order[0]] : HINT[q.type] || ''); } return;
   }
   if (phase !== 'play' || fire || held || ['caldo', ...FREE].includes(game.recipe)) return;
   if (game.recipe !== 'hobak') strike(at);
@@ -129,7 +136,7 @@ function strike(at, w = 1) {
   let i = ni; while (i + 1 < tl.notes.length && Math.abs(at - offset - when(tl.notes[i + 1])) < Math.abs(at - offset - when(tl.notes[i]))) i++;
   const n = tl.notes[i], diff = n ? at - offset - when(n) : 9, before = tl.notes[i - 1]; if (before && at - offset - when(before) < Math.min(-diff, .2)) { sc.chop(); return; } // 速い連打の余分な1回で、次の拍をつぶさない
   if (game.recipe === 'nana' || Math.abs(diff) < .32) sc.chop();
-  if (Math.abs(diff) > .32) { if (tl.sections[si]?.type === 'chop') snd.play('bad', 0, .5); return; } // 同じ拍を2回たたいても、よくならない
+  if (Math.abs(diff) > .32) { if (tl.sections[si]?.type === 'chop' && beatNow() > tl.sections[si].from) snd.play('bad', 0, .5); return; } // 同じ拍を2回たたいても、よくならない
   const g = judge(diff, w); while (ni < i) done(ni, 'bad'), ni++; ni = i + 1;
   if (n.dur) { held = { i, g }; sc.S.hold = true; snd.grind(1); snd.play(g === 'bad' ? 'bad' : 'mid', 0, .5); return; }
   if (game.recipe === 'caldo') { snd.play('hiss', 0, g === 'bad' ? .2 : .5); snd.play(g === 'bad' ? 'bad' : 'drop', 0, .6); } else snd.play((game.recipe === 'bubur' || game.recipe === 'khichdi') && g !== 'bad' ? 'drop' : g); if (game.recipe === 'khichdi') snd.play('hiss', 0, .3); done(i, g);
@@ -272,7 +279,7 @@ function frame(ms) {
   let bp = -1;
   if ((phase === 'cal' || phase === 'play') && start && snd.running()) {
     const b = beatNow(); bp = b - Math.floor(b);
-    if (phase === 'cal' && calUntil && game.recipe !== 'bubur' && !FREE.includes(game.recipe)) { $('dots').className = ''; strip(b - calUntil); } // 始まる前に、最初の型を見せる
+    if (phase === 'cal' && calUntil) { if (!FREE.includes(game.recipe)) $('dots').className = ''; strip(b - calUntil); } // 始まる前から、最初の型が流れてくる
     if (phase === 'play' && game.recipe === 'nana' && !fire) { const a = tl.notes[ni - 1], z = tl.notes[ni]; if (z) bp = Math.min(1, Math.max(0, a ? (b - a.b) / (z.b - a.b) : 1 - (z.b - b))); } // 包丁は、次に刻む拍へ向けて振り上げる
     if (phase === 'play') { misses(dt); if (phase === 'play') sections(); if (fire) { if (keys && !(fire.out > 0)) sc.S.heat = Math.min(1, Math.max(0, sc.S.heat + keys * dt * 1.3)); burn(dt); } }
   }

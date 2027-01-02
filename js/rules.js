@@ -21,7 +21,7 @@ export function calibrate(diffs, spb) {
 /** 1杯の流れを作る。sections=区切り、notes=たたく（または押す）所。単位は拍 */
 export function timeline(recipe) {
   const sections = [], notes = []; let b = 0;
-  const sec = (type, len, k = 0) => { sections.push({ type, from: b, len, k }); b += len; }, fire = k => sec('fire', FIRE.beats, k);
+  const sec = (type, len, k = 0) => { sections.push({ type, from: b, len, k }); b += len; }, fire = k => { sec('fire', FIRE.beats, k); if (recipe !== 'bubur') sec('ready', FIRE.ready, k); }; // 火のあとは、次の一拍目がわかるように数える
   if (recipe === 'nana') CFG.slices.forEach((n, k) => { for (const i of CFG.chops[k]) notes.push({ b: b + i, k }); sec('chop', n, k); if (k % 2 && k < 6) fire(k >> 1); });
   if (recipe === 'azuki') for (let k = 0; k < 4; k++) { // 押して、のばして、離す
     for (const [i, d] of [[[0, 2], [4, 2], [8, 3]], [[0, 2], [4, 3], [8, 1], [10, 1]], [[0, 1], [2, 1], [4, 3], [8, 3]], [[0, 1], [2, 1], [4, 2], [8, 1], [10, 1]]][k]) notes.push({ b: b + i, dur: d, k });

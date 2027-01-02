@@ -43,6 +43,7 @@ test('流れ：11の粥とも火加減が3回、拍が重ならない', () => {
   for (const r of Object.keys(RECIPES)) { const T = timeline(r); assert.equal(T.sections.filter(s => s.type === 'fire').length, 3); let end = 0; for (const s of T.sections) { assert.equal(s.from, end); end += s.len; } assert.equal(end, T.total);
     T.notes.forEach((n, i) => { const s = T.sections.find(q => n.b >= q.from && n.b < q.from + q.len); assert.notEqual(s.type, 'fire'); assert.ok(n.b + (n.dur || 0) <= s.from + s.len); if (i) assert.ok(n.b >= T.notes[i - 1].b + (T.notes[i - 1].dur || .5)); }); }
   assert.equal(timeline('nana').notes.length, 50);
+  for (const r of Object.keys(RECIPES)) if (r !== 'bubur') timeline(r).sections.forEach((s, i, A) => { if (s.type === 'fire') { assert.equal(A[i + 1].type, 'ready'); assert.ok(A[i + 1].len >= 4); } }); // 火のあとは必ず数える
 });
 test('火加減：放っておくとあふれ、加減すればふちで止まる', () => {
   let f = FIRE.start, max = 0; for (let t = 0; t < 3.8; t += 1 / 60) { f = stepFoam(f, FIRE.heat, t, 1 / 60, 1); max = Math.max(max, f); } assert.ok(max > 1);
