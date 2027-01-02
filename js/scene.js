@@ -376,7 +376,7 @@ float ar=dm.r*3.,dg=smoothstep(ar,ar+.3,t)*dm.g*gain;vec3 dc=mix(fresh,old,age);
     log.position.set(lerp(-.42, .42, S.heat), 0, lerp(.38, -.1, S.heat));
     const f = S.foam; foam.visible = f > .03; foam.position.y = POT.y - .05 + Math.min(f, 1.12) * .25; const fs = lerp(.9, 1, clamp(f * 2)) * (f > 1 ? 1 + (f - 1) * .4 : 1); foam.scale.set(fs, 1 + Math.sin(t * 9) * .2 * f, fs); foamM.opacity = clamp(f * 2.2, 0, .97); foam.rotation.y = Math.sin(t * .8) * .05;
     for (const m of drips) { const o = clamp((f - 1) * 6) ; m.visible = o > .02; if (m.visible) { m.scale.set(1, o * m.userData.l * 4, .7); m.position.y = POT.y + .22 - o * m.userData.l * .4; } }
-    for (const m of bubbles) { const u = m.userData; u.p += dt * (.5 + ht * 1.2); if (u.p > 1) { u.p = 0; const a = R() * TAU, r = Math.sqrt(R()) * 1.12; u.s = rr(.5, 1.25); m.position.set(Math.cos(a) * r, 0, POT.z + Math.sin(a) * r); } m.position.y = (f > .1 ? foam.position.y + .05 : POT.y - .03); m.scale.setScalar((u.p < .88 ? ease(u.p / .88) : 0) * (u.s || 0) + .001); }
+    for (const m of bubbles) { const u = m.userData; u.p += dt * (.5 + ht * 1.2); if (u.p > 1) { u.p = 0; const a = R() * TAU, r = Math.sqrt(R()) * 1.12; u.s = rr(.5, 1.25); m.position.set(Math.cos(a) * r, 0, POT.z + Math.sin(a) * r); } m.position.y = (f > .1 ? foam.position.y + .05 : POT.y - .03); m.scale.setScalar((u.p < .88 ? ease(u.p / .88) : 0) * (u.s || 0) + .001); m.visible = f < .4; }
 
     // 包丁、すりこぎ
     S.chop += dt; const down = S.chop < .07 ? 1 : Math.max(0, 1 - (S.chop - .07) / .12), up = phase < 0 ? .25 : .2 + .32 * Math.sin(Math.PI * clamp(phase)) ** .8;
