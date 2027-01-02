@@ -75,7 +75,7 @@ function sections() {
 }
 function enter(s) {
   if (fire) endFire();
-  sc.S.mark = null; sc.S.stirring = POTSIDE.includes(s.type); turn = { a: null, sum: 0 }; flick = null; // 指を置いたままでも、次の動きに引きつぐ
+  sc.S.mark = null; sc.S.stirring = POTSIDE.includes(s.type); turn = { a: null, sum: 0 }; flick = finger && s.type === 'toss' ? { min: finger.x, max: finger.x, x: finger.x, ms: 0, last: 0 } : null; // 指を置いたままでも、次の動きに引きつぐ
   grab = !finger ? null : s.type === 'fire' ? { x: finger.x, h: FIRE.heat } : s.type === 'roast' ? { roast: 1 } : POTSIDE.includes(s.type) && s.type !== 'mash' ? { free: 1 } : s.type === 'toss' ? { toss: 1 } : null; if (grab?.free) stirTo(finger.x, finger.y);
   if (s.type === 'fire') { const k = s.k; sc.view('fire', .5); sc.S.foam = FIRE.start; sc.S.heat = FIRE.heat; fire = { s, over: 0, t: 0, in: 0, seed: (game.seed || Math.random() * 6) + k * 2.1, gust: 1 + k * .25 }; hint(t.fire); $('sway').className = 'on'; return; }
   if (sc.S.view === 'fire') sc.view(POTSIDE.includes(s.type) ? 'stir' : 'play', .6);
@@ -176,7 +176,8 @@ function stirTo(x, y) {
 }
 /** 左右に払う：向きが変わってから、少し動いた時を1回と数える */
 function sweep(x, ms) {
-  if (!flick) { flick = { min: x, max: x, last: 0 }; return; } const f = flick; f.min = Math.min(f.min, x); f.max = Math.max(f.max, x);
+  if (!flick) { flick = { min: x, max: x, x, ms, last: 0 }; return; } const f = flick; if (ms - f.ms > 250) { f.min = f.max = f.x; f.last = 0; } f.x = x; f.ms = ms; // 指が止まったあとは、どちら向きでも新しい1回
+  f.min = Math.min(f.min, x); f.max = Math.max(f.max, x);
   const dir = x - f.min > TOSS.px && f.last !== 1 ? 1 : f.max - x > TOSS.px && f.last !== -1 ? -1 : 0; if (!dir) return;
   f.last = dir; f.min = f.max = x; if (phase === 'play' && !fire && tl.sections[si]?.type === 'toss') strike(snd.timeAt(ms) - .03, TOSS.window);
 }
