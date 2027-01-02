@@ -12,7 +12,7 @@ export const Ads = (() => {
         banner: 'ca-app-pub-3940256099942544/6300978111',
       },
       // 本番の広告ユニット（AdMob の「七草粥」Android）。届いたらここに入れる。空の種類は本番ビルドでは出さない
-      production: { interstitial: '', rewarded: '', banner: 'ca-app-pub-6411535997477460/2975225967' },
+      production: { interstitial: 'ca-app-pub-6411535997477460/7809372365', rewarded: '', banner: 'ca-app-pub-6411535997477460/2975225967' },
     },
   };
   const RETRY_MS = 20000;      // 読み込みに失敗したら少し待って再挑戦する
